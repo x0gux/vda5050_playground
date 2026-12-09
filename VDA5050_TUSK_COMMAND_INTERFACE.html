@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VDA5050 TUSK 명령 인터페이스</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f62fe;
+      --blue-60: #0043ce;
+      --blue-80: #002d9c;
+      --blue-40: #78a9ff;
+      --blue-20: #d0e2ff;
+      --ink: #161616;
+      --ink-muted: #525252;
+      --ink-subtle: #8c8c8c;
+      --canvas: #ffffff;
+      --surface-1: #f4f4f4;
+      --surface-2: #e0e0e0;
+      --hairline: #e0e0e0;
+      --hairline-strong: #161616;
+      --inverse-canvas: #161616;
+      --inverse-surface-1: #262626;
+      --inverse-ink: #ffffff;
+      --inverse-ink-muted: #c6c6c6;
+      --success: #24a148;
+      --warning: #f1c21b;
+      --error: #da1e28;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0.16px;
+      color: var(--ink);
+      background: var(--canvas);
+    }
+
+    /* ── utility bar ─────────────────────────────── */
+    .utility {
+      background: var(--surface-1);
+      height: 32px;
+      display: flex;
+      align-items: center;
+      font-size: 12px;
+      line-height: 1.33;
+      letter-spacing: 0.32px;
+      color: var(--ink-muted);
+    }
+
+    .utility .wrap {
+      max-width: 1056px;
+      margin: 0 auto;
+      padding: 0 16px;
+      width: 100%;
+    }
+
+    /* ── top nav ─────────────────────────────────── */
+    .topnav {
+      background: var(--canvas);
+      height: 48px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topnav .wrap {
+      max-width: 1056px;
+      margin: 0 auto;
+      padding: 0 16px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.16px;
+      color: var(--ink);
+    }
+
+    .brand span {
+      color: var(--primary);
+    }
+
+    .topnav nav a {
+      font-size: 14px;
+      letter-spacing: 0.16px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      padding: 8px 0 8px 24px;
+    }
+
+    .topnav nav a:hover {
+      color: var(--primary);
+    }
+
+    /* ── layout ──────────────────────────────────── */
+    .wrap {
+      max-width: 1056px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .hero {
+      padding: 64px 0 48px;
+    }
+
+    .eyebrow {
+      font-size: 14px;
+      letter-spacing: 0.16px;
+      color: var(--ink-muted);
+      margin: 0 0 12px;
+    }
+
+    .eyebrow b {
+      color: var(--primary);
+      font-weight: 400;
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: 42px;
+      font-weight: 300;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .hero p.lead {
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+      max-width: 720px;
+      margin: 0;
+    }
+
+    /* ── sections ────────────────────────────────── */
+    section {
+      padding: 48px 0 56px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    section.band {
+      background: var(--surface-1);
+    }
+
+    .eyebrow-num {
+      font-size: 12px;
+      letter-spacing: 0.32px;
+      color: var(--ink-subtle);
+      margin: 0 0 8px;
+    }
+
+    h2 {
+      font-size: 32px;
+      font-weight: 400;
+      line-height: 1.25;
+      letter-spacing: 0;
+      margin: 0 0 16px;
+    }
+
+    h3 {
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: 0;
+      margin: 40px 0 12px;
+    }
+
+    h4 {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.29;
+      letter-spacing: 0.16px;
+      margin: 28px 0 8px;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    .note {
+      border-left: 3px solid var(--primary);
+      background: var(--canvas);
+      padding: 12px 16px;
+      margin: 16px 0;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    section.band .note {
+      background: var(--canvas);
+    }
+
+    .note b {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* ── flow ────────────────────────────────────── */
+    .flow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      background: var(--inverse-canvas);
+      color: var(--inverse-ink-muted);
+      padding: 24px;
+      margin: 20px 0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .flow .b {
+      color: var(--blue-40);
+    }
+
+    /* ── data table (Carbon) ─────────────────────── */
+    .tbl {
+      overflow-x: auto;
+      margin: 16px 0 24px;
+      border: 1px solid var(--hairline);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      letter-spacing: 0.16px;
+      background: var(--canvas);
+    }
+
+    th {
+      text-align: left;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--hairline-strong);
+      white-space: nowrap;
+      background: var(--canvas);
+    }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--hairline);
+      vertical-align: top;
+      color: var(--ink-muted);
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td:first-child {
+      color: var(--ink);
+    }
+
+    code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      background: var(--surface-1);
+      color: var(--ink);
+      padding: 1px 6px;
+      border-radius: 0;
+    }
+
+    /* ── direction badges ────────────────────────── */
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.32px;
+      padding: 2px 8px;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+
+    .tag.out {
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .tag.in {
+      color: var(--ink);
+      border: 1px solid var(--ink-subtle);
+    }
+
+    /* ── code blocks ─────────────────────────────── */
+    .codelabel {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.32px;
+      color: var(--ink-muted);
+      margin: 24px 0 8px;
+    }
+
+    .codelabel b {
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    pre {
+      margin: 0 0 8px;
+      background: var(--inverse-canvas);
+      color: var(--inverse-ink-muted);
+      padding: 24px;
+      overflow-x: auto;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      border-radius: 0;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    pre .k {
+      color: var(--blue-40);
+    }
+
+    /* key  */
+    pre .n {
+      color: var(--blue-20);
+    }
+
+    /* number / literal */
+    pre .c {
+      color: var(--ink-subtle);
+      font-style: italic;
+    }
+
+    /* 주석 */
+    pre .star {
+      color: var(--warning);
+      font-weight: 500;
+      font-style: normal;
+    }
+
+    /* ★ 응답 판정 핵심 */
+    .kt {
+      font-size: 12px;
+      letter-spacing: 0.32px;
+      color: var(--ink-subtle);
+      margin: 4px 0 24px;
+    }
+
+    /* ── footer ──────────────────────────────────── */
+    footer {
+      background: var(--inverse-canvas);
+      color: var(--inverse-ink-muted);
+      margin-top: 56px;
+    }
+
+    footer .wrap {
+      padding: 32px 16px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    footer span {
+      font-size: 12px;
+      letter-spacing: 0.32px;
+    }
+
+    footer b {
+      color: var(--inverse-ink);
+      font-weight: 400;
+    }
+
+    /* ── print / responsive ──────────────────────── */
+    @media (max-width:672px) {
+      h1 {
+        font-size: 32px;
+      }
+
+      h2 {
+        font-size: 24px;
+      }
+
+      .topnav nav {
+        display: none;
+      }
+    }
+
+    @media print {
+      .topnav {
+        position: static;
+      }
+
+      section {
+        padding: 24px 0;
+      }
+
+      pre,
+      .tbl,
+      .flow {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- utility bar -->
+  <div class="utility">
+    <div class="wrap">AXBIS DEMOROOM&nbsp;&nbsp;·&nbsp;&nbsp;ROBOT MONITORING SYSTEM&nbsp;&nbsp;·&nbsp;&nbsp;VDA5050
+      v2.0.0</div>
+  </div>
+
+  <!-- top nav -->
+  <div class="topnav">
+    <div class="wrap">
+      <div class="brand">VDA5050 <span>/</span> TUSK</div>
+      <nav>
+        <a href="#s1">Topic</a>
+        <a href="#s2">패킷 형식</a>
+        <a href="#s3">원문</a>
+        <a href="#s4">응답 state</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- hero -->
+  <div class="wrap hero">
+    <p class="eyebrow">Interface specification — <b>TUSK AMR</b></p>
+    <h1>VDA5050 TUSK<br>명령 인터페이스</h1>
+    <p class="lead">관제 백엔드가 TUSK 온보드 브로커로 VDA5050 v2.0.0 표준 order를 직결 발행하는 규격. 토픽 주소, 패킷 형식, 발행 원문과 로봇 응답(state) 원문을
+      정의한다.</p>
+  </div>
+
+  <!-- 00 overview -->
+  <section class="band" style="border-top:0;">
+    <div class="wrap">
+      <p class="eyebrow-num">Overview</p>
+      <h2>직결 체인</h2>
+      <p>백엔드는 VDA5050 order에 대한 별도 ACK 토픽이 없는 표준 구조를 따른다. 명령은 <code>order</code> / <code>instantActions</code> 토픽으로
+        발행(QoS 1, retained=false)되며, 로봇은 <code>state</code> 토픽으로 고빈도 상태를 보고한다. 수락·시작·완료 판정은 전부 이 state의 변화를 관측해 수행한다.
+      </p>
+      <div class="flow"><span class="b">Backend</span> ── order / instantActions (QoS 1) ──▶ uagv/v2/<span
+          class="b">tusk</span>/{serialNumber}/...
+        <span class="b">Backend</span> ◀── state / connection ─────────────── TUSK AMR
+      </div>
+      <div class="note"><b>TUSK 규격</b> — manufacturer는 <code>"tusk"</code> (대소문자 무관 정규화) · 좌표 단위는 미터(로봇이 mm로 보고하면 주문 좌표
+        자동 ×1000) · 방위는 <code>TUSK_STRATEGY</code> 기준 +90° 보정 적용 · 모든 발행은 <code>headerId</code> = 발행 시각(ms),
+        <code>timestamp</code> = UTC ISO-8601, <code>version</code> = "2.0.0" 공통 헤더를 사용한다.</div>
+    </div>
+  </section>
+
+  <!-- 01 topic -->
+  <section id="s1">
+    <div class="wrap">
+      <p class="eyebrow-num">01</p>
+      <h2>Topic</h2>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>방향</th>
+              <th>Topic</th>
+              <th>QoS</th>
+              <th>기능</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="tag out">OUT</span></td>
+              <td><code>uagv/v2/tusk/{serialNumber}/order</code></td>
+              <td>1</td>
+              <td>이동(MOVE) · 픽업(pick) · 드롭(drop) · 충전(startCharging) order 발행</td>
+            </tr>
+            <tr>
+              <td><span class="tag out">OUT</span></td>
+              <td><code>uagv/v2/tusk/{serialNumber}/instantActions</code></td>
+              <td>1</td>
+              <td>즉시 액션 발행 — 태스크 취소, 잔여 order 정리 (<code>cancelOrder</code>)</td>
+            </tr>
+            <tr>
+              <td><span class="tag in">IN</span></td>
+              <td><code>uagv/v2/tusk/{serialNumber}/state</code> · <code>visualization</code></td>
+              <td>—</td>
+              <td>주기 상태 보고 — <b>order의 응답</b>. 수락/주행/액션/완료/오류 관측</td>
+            </tr>
+            <tr>
+              <td><span class="tag in">IN</span></td>
+              <td><code>uagv/v2/tusk/{serialNumber}/connection</code></td>
+              <td>—</td>
+              <td>접속 상태 보고 — <code>ONLINE</code> / <code>OFFLINE</code> / <code>CONNECTIONBROKEN</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 packet format -->
+  <section id="s2" class="band">
+    <div class="wrap">
+      <p class="eyebrow-num">02</p>
+      <h2>패킷 형식</h2>
+
+      <h3>2.1 order — 최상위</h3>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>필드</th>
+              <th>타입</th>
+              <th>설명</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>headerId</code></td>
+              <td>Long</td>
+              <td>발행 시각 (ms)</td>
+            </tr>
+            <tr>
+              <td><code>timestamp</code></td>
+              <td>String</td>
+              <td>UTC ISO-8601</td>
+            </tr>
+            <tr>
+              <td><code>version</code></td>
+              <td>String</td>
+              <td>고정 <code>"2.0.0"</code></td>
+            </tr>
+            <tr>
+              <td><code>manufacturer</code></td>
+              <td>String</td>
+              <td><code>"tusk"</code></td>
+            </tr>
+            <tr>
+              <td><code>serialNumber</code></td>
+              <td>String</td>
+              <td>TUSK 시리얼 (예: <code>tusk-001</code>)</td>
+            </tr>
+            <tr>
+              <td><code>orderId</code></td>
+              <td>String</td>
+              <td>미지정 시 <code>ORDER-{8자}</code> · 태스크 <code>PDT-{8자}-P{페이즈}</code> · 충전 <code>charge-start-{ts}</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>orderUpdateId</code></td>
+              <td>Long</td>
+              <td>로봇별 단조 증가 카운터 (409 방지) — 발행 시 +1</td>
+            </tr>
+            <tr>
+              <td><code>nodes</code></td>
+              <td>Array</td>
+              <td>경유 노드 목록 — 2.2</td>
+            </tr>
+            <tr>
+              <td><code>edges</code></td>
+              <td>Array</td>
+              <td>구간 정의 — 2.3. 단일 액션 order는 <code>[]</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.2 nodes[ ]</h3>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>필드</th>
+              <th>타입</th>
+              <th>설명</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>nodeId</code></td>
+              <td>String</td>
+              <td>맵 노드 ID (예: <code>"5"</code>)</td>
+            </tr>
+            <tr>
+              <td><code>sequenceId</code></td>
+              <td>Long</td>
+              <td>첫 노드는 반드시 <code>0</code> — 이후 노드 <code>+2</code></td>
+            </tr>
+            <tr>
+              <td><code>released</code></td>
+              <td>Boolean</td>
+              <td>항상 <code>true</code></td>
+            </tr>
+            <tr>
+              <td><code>nodePosition</code></td>
+              <td>Object</td>
+              <td><code>{ x, y, mapId, theta? }</code> — 미터 단위. 첫 노드는 로봇 라이브 좌표로 자동 교체</td>
+            </tr>
+            <tr>
+              <td><code>actions</code></td>
+              <td>Array</td>
+              <td><code>[{ actionType, actionId, blockingType, actionParameters }]</code> — <code>pick</code> /
+                <code>drop</code> / <code>startCharging</code>, blockingType <code>"HARD"</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.3 edges[ ]</h3>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>필드</th>
+              <th>타입</th>
+              <th>설명</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>edgeId</code></td>
+              <td>String</td>
+              <td>기본값 <code>"{startNodeId}-{endNodeId}"</code></td>
+            </tr>
+            <tr>
+              <td><code>sequenceId</code></td>
+              <td>Long</td>
+              <td>첫 엣지 <code>1</code> — 이후 <code>+2</code> (노드 사이 끼우기)</td>
+            </tr>
+            <tr>
+              <td><code>startNodeId</code> / <code>endNodeId</code></td>
+              <td>String</td>
+              <td>구간 양끝 노드</td>
+            </tr>
+            <tr>
+              <td><code>released</code></td>
+              <td>Boolean</td>
+              <td>항상 <code>true</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>sequenceId 배치 규칙 (VDA5050 6.1.1)</h4>
+      <div class="flow">node seq: 0 2 4 6 8 ...
+        │ │ │ │ │
+        edge seq: 1 3 5 7 ...
+        <span class="b">baseSeq</span> : 로봇 보고 lastNodeSequenceId ≤ 0 → 0부터 신규 시작
+        lastNodeSequenceId &gt; 0 → (lastNodeSequenceId + 2)부터 이어 발행
+      </div>
+
+      <h3>2.4 instantActions — 최상위</h3>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>필드</th>
+              <th>타입</th>
+              <th>설명</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>headerId</code> / <code>timestamp</code> / <code>version</code></td>
+              <td>—</td>
+              <td>order와 동일 공통 헤더</td>
+            </tr>
+            <tr>
+              <td><code>manufacturer</code> / <code>serialNumber</code></td>
+              <td>String</td>
+              <td><code>"tusk"</code> / 시리얼</td>
+            </tr>
+            <tr>
+              <td><code>actions</code></td>
+              <td>Array</td>
+              <td><code>[{ actionId, actionType, blockingType="NONE", actionParameters? }]</code> — null 필드는 JSON에서 생략
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.5 state — 응답 패킷</h3>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>필드</th>
+              <th>타입</th>
+              <th>설명</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>orderId</code></td>
+              <td>String</td>
+              <td>현재 실행 중 order — <b>수락 판정</b> 근거 (발행 orderId와 매칭)</td>
+            </tr>
+            <tr>
+              <td><code>orderUpdateId</code></td>
+              <td>Long</td>
+              <td>현재 order 버전</td>
+            </tr>
+            <tr>
+              <td><code>lastNodeId</code></td>
+              <td>String</td>
+              <td>마지막 체류 노드 — <b>도착 판정</b> 근거</td>
+            </tr>
+            <tr>
+              <td><code>lastNodeSequenceId</code></td>
+              <td>Long</td>
+              <td>마지막 노드 시퀀스 — 다음 order baseSeq 계산</td>
+            </tr>
+            <tr>
+              <td><code>agvPosition</code></td>
+              <td>Object</td>
+              <td><code>{ x, y, theta, mapId, positionInitialized }</code> — 미터 또는 mm (자동 감지)</td>
+            </tr>
+            <tr>
+              <td><code>batteryState</code></td>
+              <td>Object</td>
+              <td><code>{ batteryCharge, charging }</code> — 충전 반응 확인</td>
+            </tr>
+            <tr>
+              <td><code>actionStates</code></td>
+              <td>Array</td>
+              <td><code>[{ actionId, actionType, actionStatus }]</code> — <b>액션 진행/완료 판정</b></td>
+            </tr>
+            <tr>
+              <td><code>nodeStates</code> / <code>edgeStates</code></td>
+              <td>Array</td>
+              <td>주문 진행 상태 — 비어있지 않으면 작업 중</td>
+            </tr>
+            <tr>
+              <td><code>errors</code></td>
+              <td>Array</td>
+              <td><code>[{ errorLevel, errorType, errorDescription }]</code> — FATAL이면 오류 상태</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 raw -->
+  <section id="s3">
+    <div class="wrap">
+      <p class="eyebrow-num">03</p>
+      <h2>원문</h2>
+      <p>아래 예시는 TUSK <code>tusk-001</code>이 <code>warehouse</code> 맵에서 태스크 <code>PDT-A1B2C3D4</code>(픽업 <code>5</code> →
+        드롭 <code>9</code>)를 수행할 때 발행되는 JSON 원문이다. 코드 내 <code>//</code> 주석은 발행 시점 실행 맥락 설명이며 실제 payload에는 포함되지 않는다.</p>
+
+      <div class="codelabel"><b>TOPIC</b>&nbsp;&nbsp;uagv/v2/tusk/tusk-001/order&nbsp;&nbsp;·&nbsp;&nbsp;MOVE — 이동 페이즈
+        (P0)</div>
+      <pre><code>{
+  <span class="k">"headerId"</span>: <span class="n">1765345872345</span>,            <span class="c">// 발행 시각(ms) — VDA5050 헤더 공통</span>
+  <span class="k">"timestamp"</span>: <span class="s">"2026-12-09T02:31:12.345Z"</span>,   <span class="c">// UTC ISO-8601 발행 시각</span>
+  <span class="k">"version"</span>: <span class="s">"2.0.0"</span>,                    <span class="c">// VDA5050 규격 버전 (v2)</span>
+  <span class="k">"manufacturer"</span>: <span class="s">"tusk"</span>,                <span class="c">// 정규화된 TUSK 식별자 — 토픽 prefix와 일치</span>
+  <span class="k">"serialNumber"</span>: <span class="s">"tusk-001"</span>,            <span class="c">// 명령 대상 로봇 ex)36040</span>
+  <span class="k">"orderId"</span>: <span class="s">"PDT-A1B2C3D4-P0"</span>,          <span class="c">// 태스크 PDT-A1B2C3D4의 0번 페이즈(P0) = 첫 이동</span>
+  <span class="k">"orderUpdateId"</span>: <span class="n">7</span>,                    <span class="c">// 로봇별 단조 증가 카운터 — 새 order임을 보장(중복 거절 방지)</span>
+  <span class="k">"nodes"</span>: [
+    {
+      <span class="k">"nodeId"</span>: <span class="s">"1"</span>,                      <span class="c">// 현재 서 있는 출발 노드</span>
+      <span class="k">"sequenceId"</span>: <span class="n">0</span>,                   <span class="c">// 첫 노드는 반드시 0 (VDA5050 6.1.1) — 아니면 malformed 기각</span>
+      <span class="k">"released"</span>: <span class="n">true</span>,                  <span class="c">// 노드 실행 허가</span>
+      <span class="k">"nodePosition"</span>: { <span class="k">"x"</span>: <span class="n">2.315</span>, <span class="k">"y"</span>: <span class="n">1.204</span>, <span class="k">"mapId"</span>: <span class="s">"warehouse"</span> }  <span class="c">// 로봇 라이브 좌표로 자동 교체 — 맵 좌표 불일치 거절 방지</span>
+    },
+    {
+      <span class="k">"nodeId"</span>: <span class="s">"5"</span>,                      <span class="c">// 목적지 노드 (픽업 노드)</span>
+      <span class="k">"sequenceId"</span>: <span class="n">2</span>,                   <span class="c">// 노드 시퀀스는 +2씩 증가</span>
+      <span class="k">"released"</span>: <span class="n">true</span>,
+      <span class="k">"nodePosition"</span>: { <span class="k">"x"</span>: <span class="n">6.87</span>, <span class="k">"y"</span>: <span class="n">3.20</span>, <span class="k">"mapId"</span>: <span class="s">"warehouse"</span> }      <span class="c">// 미터 단위 — 로봇이 mm로 보고 중이면 ×1000으로 발행</span>
+    }
+  ],
+  <span class="k">"edges"</span>: [
+    {
+      <span class="k">"edgeId"</span>: <span class="s">"1-5"</span>,                   <span class="c">// 기본값 {출발}-{도착}</span>
+      <span class="k">"sequenceId"</span>: <span class="n">1</span>,                   <span class="c">// 엣지는 노드 사이(1, 3, 5...)에 배치</span>
+      <span class="k">"startNodeId"</span>: <span class="s">"1"</span>,
+      <span class="k">"endNodeId"</span>: <span class="s">"5"</span>,
+      <span class="k">"released"</span>: <span class="n">true</span>
+    }
+  ]
+}</code></pre>
+      <p class="kt">직접 엣지가 없는 요청은 맵 그래프 최단경로(BFS)로 중간 노드가 채워져 발행됨</p>
+
+      <div class="codelabel"><b>TOPIC</b>&nbsp;&nbsp;uagv/v2/tusk/tusk-001/order&nbsp;&nbsp;·&nbsp;&nbsp;PICK — 픽업 액션
+        (P1)</div>
+      <pre><code>{
+  <span class="k">"headerId"</span>: <span class="n">1765345890001</span>,            <span class="c">// 발행 시각(ms)</span>
+  <span class="k">"timestamp"</span>: <span class="s">"2026-12-09T02:31:30.001Z"</span>,
+  <span class="k">"version"</span>: <span class="s">"2.0.0"</span>,
+  <span class="k">"manufacturer"</span>: <span class="s">"tusk"</span>,
+  <span class="k">"serialNumber"</span>: <span class="s">"tusk-001"</span>,
+  <span class="k">"orderId"</span>: <span class="s">"PDT-A1B2C3D4-P1"</span>,          <span class="c">// 페이즈 P1 = [이동→픽업, 픽업, 이동→드롭, 드롭] 중 '픽업'</span>
+  <span class="k">"orderUpdateId"</span>: <span class="n">8</span>,                    <span class="c">// P0(7) 다음 값 — 로봇별 카운터 계속 증가</span>
+  <span class="k">"nodes"</span>: [
+    {
+      <span class="k">"nodeId"</span>: <span class="s">"5"</span>,                      <span class="c">// 픽업할 노드 — 로봇이 서 있는 자리에서 제자리 수행</span>
+      <span class="k">"sequenceId"</span>: <span class="n">0</span>,                   <span class="c">// 단일 노드 order이므로 0부터 다시 시작</span>
+      <span class="k">"released"</span>: <span class="n">true</span>,
+      <span class="k">"nodePosition"</span>: { <span class="k">"x"</span>: <span class="n">6.87</span>, <span class="k">"y"</span>: <span class="n">3.20</span>, <span class="k">"mapId"</span>: <span class="s">"warehouse"</span> },
+      <span class="k">"actions"</span>: [
+        {
+          <span class="k">"actionType"</span>: <span class="s">"pick"</span>,              <span class="c">// 노드 도착 후 수행할 동작 — 컨테이너 픽업</span>
+          <span class="k">"actionId"</span>: <span class="s">"pick-1765345890123"</span>,  <span class="c">// 완료 추적 키 — state.actionStates에 동일 ID로 보고됨</span>
+          <span class="k">"blockingType"</span>: <span class="s">"HARD"</span>,            <span class="c">// 액션 완료 전까지 다음 진행 불가 — 제자리 정지 강제</span>
+          <span class="k">"actionParameters"</span>: []             <span class="c">// 픽업에 필요한 파라미터 없음</span>
+        }
+      ]
+    }
+  ],
+  <span class="k">"edges"</span>: []                               <span class="c">// 이동 구간 없음 — 단일 노드 + 액션 order</span>
+}</code></pre>
+      <p class="kt">actionId 명명 = {actionType}-{발행시각ms}</p>
+
+      <div class="codelabel"><b>TOPIC</b>&nbsp;&nbsp;uagv/v2/tusk/tusk-001/order&nbsp;&nbsp;·&nbsp;&nbsp;DROP — 드롭 액션
+        (P3)</div>
+      <pre><code>{
+  <span class="k">"headerId"</span>: <span class="n">1765345960007</span>,            <span class="c">// 발행 시각(ms)</span>
+  <span class="k">"timestamp"</span>: <span class="s">"2026-12-09T02:32:40.007Z"</span>,
+  <span class="k">"version"</span>: <span class="s">"2.0.0"</span>,
+  <span class="k">"manufacturer"</span>: <span class="s">"tusk"</span>,
+  <span class="k">"serialNumber"</span>: <span class="s">"tusk-001"</span>,
+  <span class="k">"orderId"</span>: <span class="s">"PDT-A1B2C3D4-P3"</span>,          <span class="c">// 페이즈 P3 = [이동→픽업, 픽업, 이동→드롭, 드롭]의 마지막 '드롭'</span>
+  <span class="k">"orderUpdateId"</span>: <span class="n">10</span>,                   <span class="c">// 직전 이동 페이즈(P2, updateId 9) 다음 값</span>
+  <span class="k">"nodes"</span>: [
+    {
+      <span class="k">"nodeId"</span>: <span class="s">"9"</span>,                      <span class="c">// 드롭 목적지 노드 — 직전 이동 페이즈의 도착지</span>
+      <span class="k">"sequenceId"</span>: <span class="n">0</span>,
+      <span class="k">"released"</span>: <span class="n">true</span>,
+      <span class="k">"nodePosition"</span>: { <span class="k">"x"</span>: <span class="n">9.10</span>, <span class="k">"y"</span>: <span class="n">1.55</span>, <span class="k">"mapId"</span>: <span class="s">"warehouse"</span> },
+      <span class="k">"actions"</span>: [
+        {
+          <span class="k">"actionType"</span>: <span class="s">"drop"</span>,              <span class="c">// 노드에서 컨테이너 하역</span>
+          <span class="k">"actionId"</span>: <span class="s">"drop-1765345960456"</span>,  <span class="c">// state.actionStates로 완료 추적</span>
+          <span class="k">"blockingType"</span>: <span class="s">"HARD"</span>,            <span class="c">// 하역 완료 전까지 진행 불가</span>
+          <span class="k">"actionParameters"</span>: []
+        }
+      ]
+    }
+  ],
+  <span class="k">"edges"</span>: []                               <span class="c">// 제자리 액션 order — 이동 구간 없음</span>
+}</code></pre>
+      <p class="kt">PICK과 동일 구조 · actionType만 <span style="font-family:'IBM Plex Mono',monospace">"drop"</span></p>
+
+      <div class="codelabel"><b>TOPIC</b>&nbsp;&nbsp;uagv/v2/tusk/tusk-001/order&nbsp;&nbsp;·&nbsp;&nbsp;충전 시작 —
+        startCharging</div>
+      <pre><code>{
+  <span class="k">"headerId"</span>: <span class="n">1765346000111</span>,            <span class="c">// 발행 시각(ms)</span>
+  <span class="k">"timestamp"</span>: <span class="s">"2026-12-09T02:33:20.111Z"</span>,
+  <span class="k">"version"</span>: <span class="s">"2.0.0"</span>,
+  <span class="k">"manufacturer"</span>: <span class="s">"tusk"</span>,
+  <span class="k">"serialNumber"</span>: <span class="s">"tusk-001"</span>,
+  <span class="k">"orderId"</span>: <span class="s">"charge-start-1765346000111"</span>,   <span class="c">// 충전 order 명명 규칙 charge-start-{ts}</span>
+  <span class="k">"orderUpdateId"</span>: <span class="n">11</span>,
+  <span class="k">"nodes"</span>: [
+    {
+      <span class="k">"nodeId"</span>: <span class="s">"2"</span>,                      <span class="c">// 충전소 노드 (기본값 "2")</span>
+      <span class="k">"sequenceId"</span>: <span class="n">0</span>,
+      <span class="k">"released"</span>: <span class="n">true</span>,
+      <span class="k">"nodePosition"</span>: { <span class="k">"x"</span>: <span class="n">4.02</span>, <span class="k">"y"</span>: <span class="n">0.88</span>, <span class="k">"mapId"</span>: <span class="s">"warehouse"</span>, <span class="k">"theta"</span>: <span class="n">1.5707963267948966</span> },  <span class="c">// 도착 방위 +90°(π/2 rad) — 충전기 정면 정렬로 도킹 진입</span>
+      <span class="k">"actions"</span>: [
+        {
+          <span class="k">"actionType"</span>: <span class="s">"startCharging"</span>,     <span class="c">// 도착 즉시 충전 개시</span>
+          <span class="k">"actionId"</span>: <span class="s">"charge-action-1765346000111"</span>,
+          <span class="k">"blockingType"</span>: <span class="s">"HARD"</span>
+        }
+      ]
+    }
+  ],
+  <span class="k">"edges"</span>: []
+}</code></pre>
+      <p class="kt">멀리 있으면 현위치→충전노드 다중 노드 order로 확장, 마지막 노드에만 액션과 theta 부착</p>
+
+      <div class="codelabel">
+        <b>TOPIC</b>&nbsp;&nbsp;uagv/v2/tusk/tusk-001/instantActions&nbsp;&nbsp;·&nbsp;&nbsp;cancelOrder — 취소 / order 정리
+      </div>
+      <pre><code>{
+  <span class="k">"headerId"</span>: <span class="n">1765345920500</span>,            <span class="c">// 발행 시각(ms)</span>
+  <span class="k">"timestamp"</span>: <span class="s">"2026-12-09T02:32:00.500Z"</span>,
+  <span class="k">"version"</span>: <span class="s">"2.0.0"</span>,
+  <span class="k">"manufacturer"</span>: <span class="s">"tusk"</span>,
+  <span class="k">"serialNumber"</span>: <span class="s">"tusk-001"</span>,
+  <span class="k">"actions"</span>: [
+    {
+      <span class="k">"actionId"</span>: <span class="s">"PDT-A1B2C3D4-cancel"</span>,      <span class="c">// 태스크 전체 취소 {taskId}-cancel</span>
+      <span class="k">"actionType"</span>: <span class="s">"cancelOrder"</span>,           <span class="c">// 현재 실행 중 order 즉시 중단</span>
+      <span class="k">"blockingType"</span>: <span class="s">"NONE"</span>                  <span class="c">// 즉시 액션 — 완료 대기 없음</span>
+    }
+  ]
+}</code></pre>
+      <p class="kt">actionId 규칙 — 태스크 취소 {taskId}-cancel · PICK 직후 정리 {taskId}-P{idx}-cancel · 충전 중지 cancelOrder-{ts} ·
+        동일 actionType은 5초 내 재발행 차단</p>
+    </div>
+  </section>
+
+  <!-- 04 response state -->
+  <section id="s4" class="band">
+    <div class="wrap">
+      <p class="eyebrow-num">04</p>
+      <h2>응답 state</h2>
+      <p>order 발행 후 TUSK가 <code>uagv/v2/tusk/{serialNumber}/state</code>로 보고하는 응답 원문이다. <b
+          style="color:var(--primary)">★</b> 표시는 백엔드가 수락·완료를 판정할 때 보는 핵심 필드다.</p>
+
+      <div class="codelabel"><b>TOPIC</b>&nbsp;&nbsp;uagv/v2/tusk/tusk-001/state&nbsp;&nbsp;·&nbsp;&nbsp;MOVE order 수락 ·
+        주행 중</div>
+      <pre><code>{
+  <span class="k">"headerId"</span>: <span class="n">104523</span>,                    <span class="c">// 로봇이 부여한 state 순번 (고빈도 증분)</span>
+  <span class="k">"timestamp"</span>: <span class="s">"2026-12-09T02:31:18.120Z"</span>,   <span class="c">// 로봇 보고 시각</span>
+  <span class="k">"version"</span>: <span class="s">"2.0.0"</span>,
+  <span class="k">"manufacturer"</span>: <span class="s">"tusk"</span>,
+  <span class="k">"serialNumber"</span>: <span class="s">"tusk-001"</span>,
+  <span class="k">"orderId"</span>: <span class="s">"PDT-A1B2C3D4-P0"</span>,          <span class="c"><span class="star">★</span> 발행한 orderId와 일치 → order 수락 증거</span>
+  <span class="k">"orderUpdateId"</span>: <span class="n">7</span>,                    <span class="c">// 발행 시 넣은 값 그대로 회신</span>
+  <span class="k">"lastNodeId"</span>: <span class="s">"1"</span>,                     <span class="c">// 아직 출발 노드 — 주행 중</span>
+  <span class="k">"lastNodeSequenceId"</span>: <span class="n">0</span>,               <span class="c">// 마지막 통과 노드 시퀀스 → 다음 order baseSeq 계산에 사용</span>
+  <span class="k">"agvPosition"</span>: {
+    <span class="k">"x"</span>: <span class="n">3.412</span>,                          <span class="c">// 라이브 좌표(미터) — |x|&gt;1000이면 mm로 판단해 정규화</span>
+    <span class="k">"y"</span>: <span class="n">1.587</span>,
+    <span class="k">"theta"</span>: <span class="n">0.62</span>,                       <span class="c">// 라디안 방위 — 표시 시 TUSK 전략 +90° 보정</span>
+    <span class="k">"mapId"</span>: <span class="s">"warehouse"</span>,
+    <span class="k">"positionInitialized"</span>: <span class="n">true</span>          <span class="c">// 위치 추정 정상</span>
+  },
+  <span class="k">"batteryState"</span>: { <span class="k">"batteryCharge"</span>: <span class="n">84.0</span>, <span class="k">"charging"</span>: <span class="n">false</span> },  <span class="c">// 84% · 미충전</span>
+  <span class="k">"actionStates"</span>: [],                     <span class="c">// 실행 중 액션 없음 — 순수 주행</span>
+  <span class="k">"nodeStates"</span>: [
+    { <span class="k">"nodeId"</span>: <span class="s">"1"</span>, <span class="k">"sequenceId"</span>: <span class="n">0</span>, <span class="k">"released"</span>: <span class="n">true</span>, <span class="k">"positionStatus"</span>: <span class="s">"UNKNOWN"</span> },  <span class="c">// order 노드 진행 현황</span>
+    { <span class="k">"nodeId"</span>: <span class="s">"5"</span>, <span class="k">"sequenceId"</span>: <span class="n">2</span>, <span class="k">"released"</span>: <span class="n">true</span>, <span class="k">"positionStatus"</span>: <span class="s">"UNKNOWN"</span> }   <span class="c">// 비어있지 않으면 '작업 중' 판정</span>
+  ],
+  <span class="k">"edgeStates"</span>: [
+    { <span class="k">"edgeId"</span>: <span class="s">"1-5"</span>, <span class="k">"sequenceId"</span>: <span class="n">1</span>, <span class="k">"released"</span>: <span class="n">true</span>, <span class="k">"edgeStatus"</span>: <span class="s">"UNKNOWN"</span> }        <span class="c">// 구간 진행 현황</span>
+  ],
+  <span class="k">"errors"</span>: []                             <span class="c">// 오류 없음 — FATAL 오류 시 즉시 중단 판정</span>
+}</code></pre>
+      <p class="kt">★ orderId 매칭 = 수락 · 목표 노드 도달 + IDLE 전이 = 완료</p>
+
+      <div class="codelabel"><b>TOPIC</b>&nbsp;&nbsp;uagv/v2/tusk/tusk-001/state&nbsp;&nbsp;·&nbsp;&nbsp;PICK 액션 실행 중
+      </div>
+      <pre><code>{
+  <span class="k">"headerId"</span>: <span class="n">104687</span>,
+  <span class="k">"timestamp"</span>: <span class="s">"2026-12-09T02:31:33.900Z"</span>,
+  <span class="k">"version"</span>: <span class="s">"2.0.0"</span>,
+  <span class="k">"manufacturer"</span>: <span class="s">"tusk"</span>,
+  <span class="k">"serialNumber"</span>: <span class="s">"tusk-001"</span>,
+  <span class="k">"orderId"</span>: <span class="s">"PDT-A1B2C3D4-P1"</span>,          <span class="c"><span class="star">★</span> 픽업 order 수락됨</span>
+  <span class="k">"orderUpdateId"</span>: <span class="n">8</span>,
+  <span class="k">"lastNodeId"</span>: <span class="s">"5"</span>,                     <span class="c">// 픽업 노드 위 정지</span>
+  <span class="k">"lastNodeSequenceId"</span>: <span class="n">2</span>,
+  <span class="k">"agvPosition"</span>: { <span class="k">"x"</span>: <span class="n">6.87</span>, <span class="k">"y"</span>: <span class="n">3.20</span>, <span class="k">"theta"</span>: <span class="n">1.12</span>, <span class="k">"mapId"</span>: <span class="s">"warehouse"</span>, <span class="k">"positionInitialized"</span>: <span class="n">true</span> },
+  <span class="k">"batteryState"</span>: { <span class="k">"batteryCharge"</span>: <span class="n">84.0</span>, <span class="k">"charging"</span>: <span class="n">false</span> },
+  <span class="k">"actionStates"</span>: [
+    {
+      <span class="k">"actionId"</span>: <span class="s">"pick-1765345890123"</span>,  <span class="c"><span class="star">★</span> 발행 원문의 actionId와 동일 — 추적 매칭 키</span>
+      <span class="k">"actionType"</span>: <span class="s">"pick"</span>,
+      <span class="k">"actionStatus"</span>: <span class="s">"RUNNING"</span>          <span class="c">// 픽업 실행 중 — 완료 시 FINISHED 전이</span>
+    }
+  ],
+  <span class="k">"nodeStates"</span>: [],                       <span class="c">// 액션 전용 order — 노드/엣지 진행 없음</span>
+  <span class="k">"edgeStates"</span>: [],
+  <span class="k">"errors"</span>: []
+}</code></pre>
+      <p class="kt">actionStatus 전이 : WAITING → INITIALIZING → RUNNING → FINISHED</p>
+
+      <h3>발행 → 응답 관측 포인트</h3>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>발행</th>
+              <th>수락 증거</th>
+              <th>완료 증거</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>MOVE order</td>
+              <td>state.<code>orderId</code> == 발행 orderId</td>
+              <td><code>IDLE</code> + <code>lastNodeId</code> == 목표 노드</td>
+            </tr>
+            <tr>
+              <td>PICK / DROP order</td>
+              <td>state.<code>orderId</code> == 발행 orderId</td>
+              <td>해당 action <code>actionStatus = FINISHED</code></td>
+            </tr>
+            <tr>
+              <td>startCharging order</td>
+              <td>state.<code>orderId</code> == charge-start-{ts}</td>
+              <td><code>batteryState.charging = true</code></td>
+            </tr>
+            <tr>
+              <td>cancelOrder instantAction</td>
+              <td>— (즉시 액션, ACK 없음)</td>
+              <td>state.<code>orderId</code> 해제 + <code>IDLE</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- footer -->
+  <footer>
+    <div class="wrap">
+      <span><b>DEMOROOM MONITORING WEB</b> — VDA5050 Interface Specification · TUSK</span>
+      <span>uagv/v2 · QoS 1 · updated 2026-12-09</span>
+    </div>
+  </footer>
+
+</body>
+
+</html>
