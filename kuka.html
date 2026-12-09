@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KUKA VDA5050 프로토콜 매뉴얼 (한국어판)</title>
+<style>
+  :root {
+    --primary: #0f2942;
+    --primary-light: #1e4976;
+    --accent: #e66c00;
+    --accent-soft: #fff4e8;
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --code-bg: #1e242b;
+    --code-text: #e6edf3;
+    --tag-bg: #e0f2fe;
+    --tag-text: #0369a1;
+    --warn-bg: #fef3c7;
+    --warn-text: #92400e;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 15px;
+  }
+
+  /* Layout */
+  .layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 280px;
+    background: var(--primary);
+    color: #fff;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    overflow-y: auto;
+    padding: 24px 16px;
+    z-index: 100;
+    transition: transform 0.25s ease;
+  }
+
+  .brand {
+    border-bottom: 1px solid rgba(255,255,255,0.14);
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+  }
+
+  .brand-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .brand h1 {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .brand p {
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-top: 4px;
+  }
+
+  .nav-list {
+    list-style: none;
+  }
+
+  .nav-item {
+    margin-bottom: 4px;
+  }
+
+  .nav-link {
+    display: block;
+    color: #e2e8f0;
+    text-decoration: none;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .nav-link:hover,
+  .nav-link.active {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .nav-sub {
+    list-style: none;
+    padding-left: 14px;
+    margin-top: 2px;
+    margin-bottom: 6px;
+  }
+
+  .nav-sub .nav-link {
+    font-size: 12.5px;
+    color: #cbd5e1;
+    padding: 5px 10px;
+  }
+
+  /* Main content */
+  .main {
+    margin-left: 280px;
+    flex: 1;
+    padding: 32px 40px 80px;
+    max-width: 1200px;
+  }
+
+  .doc-banner {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: #fff;
+    padding: 28px 32px;
+    border-radius: 12px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 16px rgba(15,41,66,0.12);
+  }
+
+  .doc-banner .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+  }
+
+  .doc-banner .meta span {
+    background: rgba(255,255,255,0.15);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .doc-banner h2 {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .doc-banner p {
+    color: #e2e8f0;
+    font-size: 14.5px;
+  }
+
+  /* Search & Filter bar */
+  .toolbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+
+  .toolbar input {
+    flex: 1;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .toolbar input:focus {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(30,73,118,0.12);
+  }
+
+  .toolbar .hint {
+    font-size: 12.5px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Sections */
+  section.manual-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  }
+
+  h2.sec-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--primary);
+    margin-bottom: 18px;
+  }
+
+  h3.sub-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--primary-light);
+    margin-top: 22px;
+    margin-bottom: 12px;
+  }
+
+  h4.minor-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 16px;
+    margin-bottom: 8px;
+  }
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  ul, ol {
+    margin-left: 22px;
+    margin-bottom: 14px;
+  }
+
+  li {
+    margin-bottom: 6px;
+  }
+
+  /* Callouts */
+  .callout {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  .callout.info {
+    background: #eff6ff;
+    border-left-color: #2563eb;
+  }
+
+  .callout strong {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0 22px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    text-align: left;
+  }
+
+  thead th {
+    background: #f1f5f9;
+    color: var(--primary);
+    font-weight: 700;
+    padding: 11px 14px;
+    border-bottom: 2px solid #cbd5e1;
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #fafbfc;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    background: #f1f5f9;
+    color: #be185d;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 12.8px;
+  }
+
+  /* JSON Code blocks */
+  .code-block-wrapper {
+    position: relative;
+    margin: 16px 0 22px;
+  }
+
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 18px 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .copy-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .copy-btn:hover {
+    background: rgba(255,255,255,0.25);
+  }
+
+  /* Diagram / Flow boxes */
+  .flow-box {
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+
+  .flow-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .flow-step {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  .flow-arrow {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  /* Mobile toggle */
+  .mobile-menu-btn {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 52px;
+    height: 52px;
+    font-size: 22px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    z-index: 200;
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    .sidebar {
+      transform: translateX(-100%);
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .main {
+      margin-left: 0;
+      padding: 20px 16px 80px;
+    }
+    .mobile-menu-btn {
+      display: block;
+    }
+  }
+
+  @media print {
+    .sidebar, .toolbar, .mobile-menu-btn, .copy-btn {
+      display: none !important;
+    }
+    .main {
+      margin-left: 0;
+      max-width: 100%;
+      padding: 0;
+    }
+    section.manual-section {
+      break-inside: avoid;
+      box-shadow: none;
+      border: 1px solid #ccc;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="목차 열기">☰</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <span class="brand-badge">KUKA AMR · VDA5050</span>
+    <h1>KUKA VDA5050 프로토콜 매뉴얼</h1>
+    <p>문서 기준: V1.0 (2025.01.24) · VDA v2.0.0 기반</p>
+  </div>
+  <ul class="nav-list">
+    <li class="nav-item"><a class="nav-link" href="#sec-1">1. 버전 정보 설명</a></li>
+    <li class="nav-item"><a class="nav-link" href="#sec-2">2. 문서 적용 범위</a></li>
+    <li class="nav-item"><a class="nav-link" href="#sec-3">3. 용어 정의 및 약어</a>
+      <ul class="nav-sub">
+        <li><a class="nav-link" href="#sec-3-1">3.1 용어 정의</a></li>
+        <li><a class="nav-link" href="#sec-3-2">3.2 약어</a></li>
+      </ul>
+    </li>
+    <li class="nav-item"><a class="nav-link" href="#sec-4">4. 위치 측위 기본 요소 명세</a>
+      <ul class="nav-sub">
+        <li><a class="nav-link" href="#sec-4-1">4.1 기본 사양</a></li>
+        <li><a class="nav-link" href="#sec-4-2">4.2 QR 코드 표준</a></li>
+      </ul>
+    </li>
+    <li class="nav-item"><a class="nav-link" href="#sec-5">5. 기본 네트워크 요구사항</a>
+      <ul class="nav-sub">
+        <li><a class="nav-link" href="#sec-5-1">5.1 전송 프로토콜</a></li>
+        <li><a class="nav-link" href="#sec-5-2">5.2 전송 품질</a></li>
+      </ul>
+    </li>
+    <li class="nav-item"><a class="nav-link" href="#sec-6">6. 상호 연결 구조</a>
+      <ul class="nav-sub">
+        <li><a class="nav-link" href="#sec-6-1">6.1 상호 연결 구성도</a></li>
+        <li><a class="nav-link" href="#sec-6-2">6.2 프로토콜 통신 구조</a></li>
+      </ul>
+    </li>
+    <li class="nav-item"><a class="nav-link" href="#sec-7">7. 합의 기준(통신 규칙)</a>
+      <ul class="nav-sub">
+        <li><a class="nav-link" href="#sec-7-1">7.1 통신 상호작용 메커니즘</a></li>
+        <li><a class="nav-link" href="#sec-7-2">7.2 기본 메시지 포맷</a></li>
+        <li><a class="nav-link" href="#sec-7-3">7.3 메시지 헤더</a></li>
+      </ul>
+    </li>
+    <li class="nav-item"><a class="nav-link" href="#sec-8">8. 작업 제어(Task Control)</a>
+      <ul class="nav-sub">
+        <li><a class="nav-link" href="#sec-8-1">8.1 작업 메시지</a></li>
+        <li><a class="nav-link" href="#sec-8-2">8.2 작업 업데이트</a></li>
+        <li><a class="nav-link" href="#sec-8-3">8.3 작업 유효성</a></li>
+        <li><a class="nav-link" href="#sec-8-4">8.4 작업 취소</a></li>
+      </ul>
+    </li>
+    <li class="nav-item"><a class="nav-link" href="#sec-9">9. 즉시 동작 제어(Instant Actions)</a>
+      <ul class="nav-sub">
+        <li><a class="nav-link" href="#sec-9-1">9.1 동작(Action)</a></li>
+      </ul>
+    </li>
+    <li class="nav-item"><a class="nav-link" href="#sec-10">10. 상태 보고 및 시각화 메시지</a>
+      <ul class="nav-sub">
+        <li><a class="nav-link" href="#sec-10-1">10.1 상태 메시지 구조</a></li>
+        <li><a class="nav-link" href="#sec-10-2">10.2 상태 업데이트 시점</a></li>
+        <li><a class="nav-link" href="#sec-10-3">10.3 오류 정의</a></li>
+      </ul>
+    </li>
+    <li class="nav-item"><a class="nav-link" href="#sec-11">11. 적용 예제</a>
+      <ul class="nav-sub">
+        <li><a class="nav-link" href="#sec-11-1">11.1 충전 시작 및 충전 종료</a></li>
+      </ul>
+    </li>
+  </ul>
+</aside>
+
+<main class="main">
+  <div class="doc-banner">
+    <div class="meta">
+      <span>문서 버전: V1.0 (24.01.2025)</span>
+      <span>기준 표준: VDA 5050 v2.0.0</span>
+      <span>대상 장비: KUKA AMR / AGV</span>
+    </div>
+    <h2>KUKA VDA5050 프로토콜 매뉴얼</h2>
+    <p>타사 군집 제어 시스템(RCS / Fleet Management System)과 KUKA 자율주행 모바일 로봇(AMR) 간의 MQTT 기반 통신 인터페이스 및 작업·상태 제어 규격서입니다.</p>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="searchInput" onkeyup="filterContent()" placeholder="키워드, 필드명, 토픽, 액션 이름 검색 (예: startCharging, setEdgeAdditionalAttribute, QoS)..." />
+    <span class="hint" id="searchCount">전체 11개 장</span>
+  </div>
+
+  <!-- 1. 버전 정보 설명 -->
+  <section class="manual-section" id="sec-1">
+    <h2 class="sec-title">1. 버전 정보 설명</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>개정 버전</th>
+            <th>일자</th>
+            <th>변경 내용 설명</th>
+            <th>작성자</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>v1.0</strong></td>
+            <td>2024-04-07</td>
+            <td>문서 최초 작성</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td><strong>v1.1</strong></td>
+            <td>-</td>
+            <td>랙/브래킷 통과(cross-through rack/bracket) 관련 속성 이름 수정</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td><strong>v1.2</strong></td>
+            <td>2024-08-23</td>
+            <td>랙/브래킷 통과 명령 수정 및 <code>modelType</code> 속성 추가</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td><strong>V1.3</strong></td>
+            <td>2025-07-15</td>
+            <td><code>setEdgeAdditionalAttribute</code>에 <code>startpoint</code> 속성 및 장애물 계획(obstacle plan) 추가</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td><strong>V1.4</strong></td>
+            <td>2025-08-01</td>
+            <td><code>liftAndSlide</code> 명령 추가</td>
+            <td>-</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2. 문서 적용 범위 -->
+  <section class="manual-section" id="sec-2">
+    <h2 class="sec-title">2. 문서 적용 범위</h2>
+    <p>본 표준은 서드파티 군집 관리 시스템(Fleet Management System)이 KUKA의 AMR을 제어하고 사내 물류 이송 시나리오를 충족할 수 있도록 모바일 로봇 장비의 통신 관련 사항을 규정합니다. 이 표준을 준수함으로써 다양한 군집 관리 시스템이 KUKA AMR을 제어할 수 있습니다.</p>
+    <p>본 표준은 <strong>VDA 5050 버전 2.0.0</strong>을 기반으로 하며, 모바일 로봇 장비의 위치 측위, 군집 관리 시스템과의 상호작용, 그리고 상호작용 제어를 위한 통신 프로토콜 규격을 포함합니다.</p>
+  </section>
+
+  <!-- 3. 용어 정의 및 약어 -->
+  <section class="manual-section" id="sec-3">
+    <h2 class="sec-title">3. 용어 정의 및 약어</h2>
+
+    <h3 class="sub-title" id="sec-3-1">3.1 용어 정의</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>명칭</th>
+            <th>정의</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>중앙 제어 (Central control)</strong></td>
+            <td>발행된 기능 모듈을 지칭하는 로봇 군집 관리 및 제어 기능입니다.</td>
+          </tr>
+          <tr>
+            <td><strong>장비 (Equipment)</strong></td>
+            <td>일반적으로 AGV 등 로봇 장치를 통칭합니다.</td>
+          </tr>
+          <tr>
+            <td><strong>모바일 로봇 (Mobile robot)</strong></td>
+            <td>사내 물류 시스템 및 지능형 창고 시스템에 적용되며, 배터리에 의해 구동되고 비접촉 유도 장치를 갖춘 무인 자동 운반 차량입니다.</td>
+          </tr>
+          <tr>
+            <td><strong>로봇 군집 관리 시스템 (Robot Fleet Management System)</strong></td>
+            <td>로봇을 관리·제어하고 이동, 핸들링, 충전 등의 명령 발행 기능을 제공하는 시스템입니다.</td>
+          </tr>
+          <tr>
+            <td><strong>지면 코드 (Ground code)</strong></td>
+            <td>차량의 자세(포즈)를 식별하고 측위하기 위해 바닥에 부착하는 2차원 코드입니다.</td>
+          </tr>
+          <tr>
+            <td><strong>적재물 코드 (Goods code)</strong></td>
+            <td>차량이 랙 번호와 랙 자세를 식별할 수 있도록 랙 하단에 부착하는 2차원 코드입니다.</td>
+          </tr>
+          <tr>
+            <td><strong>VDA-5050 표준 프로토콜</strong></td>
+            <td>AGV/AMR과 군집 제어 시스템 간 통신을 위한 표준 프로토콜입니다.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title" id="sec-3-2">3.2 약어</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>약어</th>
+            <th>의미</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>RCS</strong></td>
+            <td>Robots Control Service (로봇 제어 서비스)</td>
+          </tr>
+          <tr>
+            <td><strong>AGV</strong></td>
+            <td>Automated Guided Vehicle (자동 유도 차량, 모바일 로봇과 동일한 의미로 사용)</td>
+          </tr>
+          <tr>
+            <td><strong>SLAM</strong></td>
+            <td>Simultaneous Localization and Mapping (동시 위치 추정 및 지도 작성 측위·내비게이션 방식)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. 위치 측위 기본 요소 명세 -->
+  <section class="manual-section" id="sec-4">
+    <h2 class="sec-title">4. 위치 측위 기본 요소 명세</h2>
+    <p>이 장에서는 모바일 로봇의 자세 좌표계에 사용되는 위치 측위 시스템, 물리량 단위 및 물리 측정 규칙을 정의합니다.</p>
+
+    <h3 class="sub-title" id="sec-4-1">4.1 기본 사양</h3>
+    <p>자세 좌표계는 X, Y 좌표계 기준으로 표준화되며, 차량의 방향(각도) 도식에서 사각형은 AGV를 나타내고 화살표는 차량 전면(헤드) 방향을 나타냅니다.</p>
+
+    <h3 class="sub-title" id="sec-4-2">4.2 QR 코드 표준</h3>
+    <p>AGV 위치 정보는 <code>(x, y, θ)</code>로 구성되며, 지면 2차원 코드를 비콘(Beacon)으로 활용하여 전역 위치 측위를 수행합니다. 2차원 코드에는 방향을 나타내는 X 및 Y 화살표가 표시됩니다.</p>
+    <ul>
+      <li>AGV의 각도(<code>θ</code>) 정보는 차량 전면이 가리키는 방향에 의해 결정됩니다.</li>
+      <li>예시: 차량 전면이 <strong>+X축 방향</strong>을 향하면 현재 AGV 각도는 <strong>0 rad</strong>이며, <strong>+Y축 방향</strong>을 향하면 <strong>π/2 rad</strong>입니다.</li>
+      <li>QR 코드 배치 시 QR 코드의 좌표계가 맵(Map) 좌표계와 일치하도록 해야 합니다.</li>
+    </ul>
+  </section>
+
+  <!-- 5. 기본 네트워크 요구사항 -->
+  <section class="manual-section" id="sec-5">
+    <h2 class="sec-title">5. 기본 네트워크 요구사항</h2>
+
+    <h3 class="sub-title" id="sec-5-1">5.1 전송 프로토콜</h3>
+    <ul>
+      <li><strong>네트워크 계층:</strong> IP 프로토콜 지원</li>
+      <li><strong>전송 계층:</strong> TCP 프로토콜 지원</li>
+      <li><strong>프로토콜 계층:</strong> MQTT 3.1.1 버전 프로토콜 지원</li>
+    </ul>
+
+    <h3 class="sub-title" id="sec-5-2">5.2 전송 품질</h3>
+    <p>전송 지연, 패킷 손실률, 패킷 오류율, 오패킷률 등의 네트워크 전송 품질은 다음 기준을 충족해야 합니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>항목</th>
+            <th>요구 기준</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>최대 네트워크 지연 시간(Latency)</td>
+            <td><strong>≤ 200ms</strong></td>
+          </tr>
+          <tr>
+            <td>지연 지터(Delay Jitter) 상한</td>
+            <td><strong>≤ 100ms</strong></td>
+          </tr>
+          <tr>
+            <td>최대 패킷 손실률</td>
+            <td><strong>≤ 0.1%</strong></td>
+          </tr>
+          <tr>
+            <td>패킷 오류율 상한</td>
+            <td><strong>≤ 0.01%</strong></td>
+          </tr>
+          <tr>
+            <td>무선 로밍 전환 시간</td>
+            <td><strong>&lt; 200ms</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. 상호 연결 구조 -->
+  <section class="manual-section" id="sec-6">
+    <h2 class="sec-title">6. 상호 연결 구조</h2>
+
+    <h3 class="sub-title" id="sec-6-1">6.1 상호 연결 구성도</h3>
+    <p>로봇 군집 관리 시스템과 AGV 간의 상호작용 방식은 다음과 같습니다.</p>
+    <ol>
+      <li>AGV와 RCS(MC)는 MQTT 브로커(MQTT-Broker)에 연결하여 해당 토픽(Topic)을 구독(Subscribe) 및 발행(Publish)합니다.</li>
+      <li>AGV는 상태 및 시각화 메시지를 MQTT 브로커에 실시간으로 보고하며, 해당 토픽을 구독 중인 RCS 및 시각화 플랫폼에서 이를 처리합니다.</li>
+    </ol>
+
+    <h3 class="sub-title" id="sec-6-2">6.2 프로토콜 통신 구조</h3>
+    <p>RCS 플랫폼과 AGV 장비 간의 통신 프로토콜은 TCP/IP 모델 기반 위에서 <strong>MQTT 3.1.1</strong> 네트워크 통신 프로토콜을 사용합니다.</p>
+  </section>
+
+  <!-- 7. 합의 기준(통신 규칙) -->
+  <section class="manual-section" id="sec-7">
+    <h2 class="sec-title">7. 합의 기준</h2>
+
+    <h3 class="sub-title" id="sec-7-1">7.1 통신 상호작용 메커니즘</h3>
+    <p>RCS 플랫폼과 AGV 간의 상호작용은 <strong>MQTT 3.1.1</strong> 전송 프로토콜과 <strong>JSON 메시지</strong>의 조합으로 이루어지며, QoS와 브로커를 통해 메시지 품질을 보장합니다.</p>
+    <ul>
+      <li>RCS가 메시지를 전송했음에도 플랫폼에 보고된 상태가 업데이트되지 않으면 메시지를 재전송해야 합니다.</li>
+      <li>AGV는 동일한 <code>orderId</code> 및 <code>sequenceId</code>를 가진 작업을 필터링(중복 처리 방지)할 의무가 있습니다.</li>
+      <li>작업 제어 메시지의 경우, 대역폭 소모를 줄이기 위해 RCS 플랫폼은 장비가 작업 완료를 보고할 때까지 동일한 작업 제어 메시지를 주기적으로 재전송할 필요가 없습니다.</li>
+    </ul>
+
+    <h3 class="sub-title" id="sec-7-2">7.2 기본 메시지 포맷</h3>
+    <p>메시지 포맷은 VDA5050 버전 2.0.0 표준을 따르며, 모든 메시지는 JSON 구조로 전송됩니다. 필드명 및 기타 정보는 모두 영문으로 표기됩니다.</p>
+
+    <h4 class="minor-title">7.2.1 MQTT 토픽(Topic)</h4>
+    <p>클라이언트-서버 기반 발행/구독 전송 프로토콜에서 메시지 토픽은 명확히 정의되어야 합니다. VDA v2.0.0의 MQTT 토픽 구조는 다음과 같습니다.</p>
+    <div class="callout info">
+      <strong>MQTT 토픽 구조</strong>
+      <code>interfaceName/majorVersion/manufacturer/serialNumber/subtopic</code><br/>
+      예시: 차량 번호 <code>7567</code>인 AGV가 VDA5050 v2.0.0으로 order 메시지를 구독하는 토픽: <code>uagv/v2/kuka/7567/order</code>
+    </div>
+
+    <p><strong>표 7-1 MQTT 토픽 구조 구성</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>토픽 요소</th>
+            <th>데이터 타입</th>
+            <th>정의</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>interfaceName</code></td>
+            <td>string</td>
+            <td>기본값 <code>uagV</code> (예시에서는 소문자 <code>uagv</code> 사용)</td>
+          </tr>
+          <tr>
+            <td><code>majorVersion</code></td>
+            <td>string</td>
+            <td>채택된 VDA 2.0.0 표준 기준 기본값 <code>v2</code></td>
+          </tr>
+          <tr>
+            <td><code>manufacturer</code></td>
+            <td>string</td>
+            <td>AGV 제조사 기본값 <code>Kuka</code> (예시에서는 <code>kuka</code>)</td>
+          </tr>
+          <tr>
+            <td><code>serialNumber</code></td>
+            <td>string</td>
+            <td>고유 일련번호. 차량 번호를 고유 일련번호로 사용</td>
+          </tr>
+          <tr>
+            <td><code>subTopic</code></td>
+            <td>string</td>
+            <td><code>order</code>, <code>state</code> 등 하위 토픽 유형 (7.2.2 참조)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4 class="minor-title">7.2.2 상호작용 토픽 정의</h4>
+    <p><strong>표 7-2 메시지 유형별 토픽 정의</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>subTopic</th>
+            <th>송신자(Transmitter)</th>
+            <th>수신자(Subscriber)</th>
+            <th>QoS</th>
+            <th>스키마 옵션</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>order</code></td>
+            <td>RCS</td>
+            <td>AGV</td>
+            <td>0</td>
+            <td><code>order.schema</code></td>
+          </tr>
+          <tr>
+            <td><code>instantActions</code></td>
+            <td>RCS</td>
+            <td>AGV</td>
+            <td>0</td>
+            <td><code>instantActios.schema</code></td>
+          </tr>
+          <tr>
+            <td><code>state</code></td>
+            <td>AGV</td>
+            <td>RCS</td>
+            <td>0</td>
+            <td><code>state.schema</code></td>
+          </tr>
+          <tr>
+            <td><code>visualization</code></td>
+            <td>AGV</td>
+            <td>-</td>
+            <td>0</td>
+            <td><code>visualization.schema</code> (yes)</td>
+          </tr>
+          <tr>
+            <td><code>connection</code></td>
+            <td>Broker / AGV</td>
+            <td>RCS</td>
+            <td>0</td>
+            <td><code>connection.schema</code></td>
+          </tr>
+          <tr>
+            <td><code>factsheet</code></td>
+            <td>AGV</td>
+            <td>RCS</td>
+            <td>0</td>
+            <td><code>factsheet.schema</code> (yes)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>연결(Connection) 동작:</strong> AMR 전원이 켜지고 소프트웨어가 정상 시작되어 MQTT 브로커에 연결되면 <code>connection</code> 내 필드가 <code>online</code>으로 변경되며, 이 필드는 한 번만 전송됩니다. AMR 전원이 꺼져 오프라인이 되면 MQTT 서버가 특정 IP가 오프라인 상태가 되었음을 알리는 신호를 전송합니다.</p>
+
+    <h3 class="sub-title" id="sec-7-3">7.3 메시지 헤더</h3>
+    <p>각 하위 토픽에 해당하는 JSON 메시지는 공통 메시지 헤더로 시작합니다. 헤더는 별도의 중첩 JSON 객체가 아닌 개별 최상위 요소들로 구성됩니다.</p>
+
+    <p><strong>표 7-3 공용 메시지 헤더</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>식별자</th>
+            <th>데이터 포맷</th>
+            <th>설명</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>headerId</code></td>
+            <td>uint32</td>
+            <td>메시지 전송마다 증가하는 헤더 ID(전달 성공 여부와 무관). 각 <code>subTopic</code>별로 별도 관리</td>
+          </tr>
+          <tr>
+            <td><code>timestamp</code></td>
+            <td>string</td>
+            <td>ISO 8601 UTC 시간 형식: <code>YYYY-MM-DDTHH:mm:ss.ssZ</code> (예: <code>"2023-02-18T11:40:03.12Z"</code>)</td>
+          </tr>
+          <tr>
+            <td><code>version</code></td>
+            <td>string</td>
+            <td>프로토콜 버전 번호 <code>[Major].[Minor].[Patch]</code> (예: <code>2.0.0</code>)</td>
+          </tr>
+          <tr>
+            <td><code>manufacturer</code></td>
+            <td>string</td>
+            <td>AGV 제조사 (예: <code>Kuka</code>)</td>
+          </tr>
+          <tr>
+            <td><code>serialNumber</code></td>
+            <td>string</td>
+            <td>AGV 차량 번호 (예: <code>7567</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 8. 작업 제어(Task Control) -->
+  <section class="manual-section" id="sec-8">
+    <h2 class="sec-title">8. 작업 제어(Task Control)</h2>
+    <p>작업의 기본 구조는 <strong>노드(Nodes)</strong>와 <strong>경로 세그먼트(Edges)</strong>로 구성되며, AGV는 노드와 경로 세그먼트를 순회하여 작업을 완료합니다. 배열 내 요소 순서가 AGV의 노드 및 엣지 이동 순서를 결정합니다.</p>
+    <ul>
+      <li>유효한 작업에는 최소 <strong>1개 이상의 노드</strong>가 있어야 합니다. 경로 세그먼트(엣지) 개수는 <strong>노드 수 - 1</strong>이어야 합니다.</li>
+      <li>작업의 첫 번째 노드는 AGV가 이미 해당 노드에 위치하거나 허용 오차 범위 내에 있어 접근 가능해야 합니다.</li>
+      <li>노드와 경로 세그먼트 모두 RCS가 릴리스(승인)했는지를 나타내는 불리언 속성 <code>released</code>를 가집니다. 경로 세그먼트는 <strong>시작 노드와 끝 노드가 모두 released=true</strong>일 때만 릴리스될 수 있습니다.</li>
+      <li>작업은 릴리스 여부에 따라 <strong>기본 경로(Base path)</strong>와 <strong>예측 경로(Prediction path / Horizon)</strong>로 나뉩니다. 기본 경로는 확정되어 AGV가 수행해야 할 작업이고, 예측 경로는 현재 실행이 허용되지 않으며 변경될 수 있는 임시 구간입니다.</li>
+      <li>단일 작업에서 AGV는 기본 경로의 마지막 릴리스 지점 노드(이후 <strong>의사결정 지점, Decision point</strong>)에서 정차합니다. 정차 없이 연속 주행하려면 AGV가 의사결정 지점에 도달하기 전에 작업을 업데이트해야 합니다.</li>
+      <li>순차 순환(예: Node 1 → Node 2 → Node 1)을 허용하기 위해 각 노드와 경로 세그먼트의 <code>sequenceId</code>는 교대로 증가해야 합니다. (첫 노드 = 0, 첫 엣지 = 1, 두 번째 노드 = 2, …)</li>
+      <li>무선 네트워크 기반 MQTT는 비동기 프로토콜이므로 <strong>기본 경로(Base path)는 변경하지 않아야</strong> 하며, RCS는 AGV가 기본 경로 작업을 끝까지 수행한다고 가정할 수 있습니다.</li>
+    </ul>
+
+    <h3 class="sub-title" id="sec-8-1">8.1 작업 메시지</h3>
+
+    <h4 class="minor-title">8.1.1 작업 정보</h4>
+    <p><strong>표 8-1 작업 메시지 구조표</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>JSON 구조</th>
+            <th>데이터 타입</th>
+            <th>설명</th>
+            <th>선택 여부</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>header</code></td>
+            <td>-</td>
+            <td>표 7-3 공용 메시지 헤더 참조</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>orderId</code></td>
+            <td>string</td>
+            <td>동일 비즈니스에 속한 여러 작업 메시지를 식별하는 작업 ID</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>orderUpdateId</code></td>
+            <td>uint32</td>
+            <td>작업 업데이트 ID. 동일 작업에 속한 업데이트 ID는 순차 증가하며 하위 작업 메시지를 구분</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>zoneSetId</code></td>
+            <td>string</td>
+            <td>AGV가 위치할 영역 맵의 고유 식별자. 현재 KUKA AGV에서는 미사용</td>
+            <td>선택</td>
+          </tr>
+          <tr>
+            <td><code>nodes</code></td>
+            <td><code>[node]</code> array</td>
+            <td>노드 배열. 각 작업 메시지는 최소 1개 이상의 노드를 포함</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>edges</code></td>
+            <td><code>[edge]</code> array</td>
+            <td>경로 세그먼트 배열. 노드가 1개뿐인 작업에서는 생략 가능. 개수는 노드 수보다 1 적어야 함</td>
+            <td>필수/조건부</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4 class="minor-title">8.1.2 노드 정보</h4>
+    <p>AGV는 수신한 작업의 첫 번째 노드 <code>mapId</code>가 현재 위치의 <code>mapId</code>와 일치하는지 검증합니다. 일치하지 않으면 작업을 폐기하고 경보(Alert)를 발생시킵니다.</p>
+
+    <p><strong>표 8-2 작업 메시지 노드 구조표</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>JSON 구조</th>
+            <th>데이터 타입</th>
+            <th>설명</th>
+            <th>선택</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>Node {</code></td>
+            <td>JSON object</td>
+            <td>노드 객체</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td><code>nodeId</code></td>
+            <td>string</td>
+            <td>노드 고유 식별자</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>sequenceId</code></td>
+            <td>uint32</td>
+            <td>노드 순번. 첫 노드를 제외하고 해당 노드로 끝나는 경로 세그먼트 번호보다 정확히 1 커야 함. 작업 업데이트(orderId 갱신) 시에만 초기화 허용</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>nodeDescription</code></td>
+            <td>string</td>
+            <td>노드 설명</td>
+            <td>yes</td>
+          </tr>
+          <tr>
+            <td><code>released</code></td>
+            <td>boolean</td>
+            <td><code>true</code>: 릴리스됨(AGV 통과 필수) / <code>false</code>: 미릴리스(AGV 도달 불가)</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>nodePosition {</code></td>
+            <td>JSON object</td>
+            <td>QR 코드, SLAM, 텍스처 내비게이션 장비에 필수인 노드 위치 정보. 다층 환경에서는 층마다 별도 맵 사용</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>x</code></td>
+            <td>float64</td>
+            <td>맵 좌표계 기준 X 위치 [m]</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>y</code></td>
+            <td>float64</td>
+            <td>맵 좌표계 기준 Y 위치 [m]</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>theta</code></td>
+            <td>float64</td>
+            <td>맵 노드 기준 절대 각도 [rad], 범위 <code>(-Pi, Pi]</code>. AGV가 자율 회전하지 않으므로 도달 가능 각도여야 하며, 경로 중간 지점에서는 지정되어도 방향 보정을 하지 않음</td>
+            <td>선택</td>
+          </tr>
+          <tr>
+            <td><code>allowedDeviationXY</code></td>
+            <td>float64</td>
+            <td>XY 방향 위치 허용 오차 [m]. 0이면 제조사 기본 허용 오차 적용, 0보다 크면 해당 범위 내 진입 시 통과로 간주(기본값 0)</td>
+            <td>yes</td>
+          </tr>
+          <tr>
+            <td><code>allowedDeviationTheta</code></td>
+            <td>float64</td>
+            <td>각도 허용 오차 [rad]. 0이면 제조사 기본 허용 오차 적용, 0보다 크면 해당 범위 내 진입 시 통과로 간주</td>
+            <td>yes</td>
+          </tr>
+          <tr>
+            <td><code>mapId</code></td>
+            <td>string</td>
+            <td>노드가 위치한 맵 ID</td>
+            <td>yes</td>
+          </tr>
+          <tr>
+            <td><code>mapDescription }</code></td>
+            <td>string</td>
+            <td>맵 설명</td>
+            <td>yes</td>
+          </tr>
+          <tr>
+            <td><code>actions }</code></td>
+            <td><code>[action]</code> array</td>
+            <td>해당 노드에서 수행할 동작 배열</td>
+            <td>yes</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4 class="minor-title">8.1.2.1 동작(Actions) 메시지</h4>
+    <p><strong>표 8-3 "action" 메시지 지원 범위</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>action</th>
+            <th>파라미터</th>
+            <th>instant</th>
+            <th>node</th>
+            <th>edge</th>
+            <th>비고</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>startPause</code></td>
+            <td>-</td>
+            <td>지원</td>
+            <td>미지원</td>
+            <td>미지원</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td><code>stopPause</code></td>
+            <td>-</td>
+            <td>지원</td>
+            <td>미지원</td>
+            <td>미지원</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td><code>startCharging</code></td>
+            <td>표 8-4 참조</td>
+            <td>미지원</td>
+            <td>지원</td>
+            <td>미지원</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td><code>stopCharging</code></td>
+            <td>-</td>
+            <td>미지원</td>
+            <td>지원</td>
+            <td>미지원</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td><code>initPosition</code></td>
+            <td><code>x</code>, <code>y</code>, <code>theta</code> (float64), <code>mapId</code>, <code>lastNodeId</code> (string)</td>
+            <td>지원</td>
+            <td>지원(엘리베이터 포인트용)</td>
+            <td>미지원</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td><code>pick</code></td>
+            <td>표 8-5 참조</td>
+            <td>미지원</td>
+            <td>지원</td>
+            <td>미지원</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td><code>drop</code></td>
+            <td>표 8-5 참조</td>
+            <td>미지원</td>
+            <td>지원</td>
+            <td>미지원</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td><code>cancelOrder</code></td>
+            <td>-</td>
+            <td>지원</td>
+            <td>미지원</td>
+            <td>미지원</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td><code>factsheetRequest</code></td>
+            <td>-</td>
+            <td>미지원</td>
+            <td>미지원</td>
+            <td>미지원</td>
+            <td>현재 미지원</td>
+          </tr>
+          <tr>
+            <td><code>rotateLoad</code><br/>(커스텀 메시지: 적재 랙 회전)</td>
+            <td><code>rotationType</code> (string: <code>"ABSOLUTE"</code> 맵 좌표계 절대각, <code>"RELATIVE"</code> 상대 회전각), <code>angle</code> (double)</td>
+            <td>미지원</td>
+            <td>지원</td>
+            <td>미지원</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td><code>setEdgeAdditionalAttribute</code><br/>(커스텀 메시지: 추가 속성 설정)</td>
+            <td>하위 상세 항목 참조</td>
+            <td>미지원</td>
+            <td>미지원</td>
+            <td>지원</td>
+            <td><code>modelType</code> 입력 사례:<br/>1. 빈 차량이 브래킷 진입: <code>BRACKET</code><br/>2. 들어 올린 팔레트가 있는 차량이 브래킷 진입: <code>BRACKET</code><br/>3. 빈 차량이 랙 진입(브래킷 지점에 랙 위치): <code>RACK</code><br/>4. 들어 올린 랙이 있는 차량이 브래킷 진입: <code>BRACKET</code><br/>5. 빈 차량이 랙 진입: <code>RACK</code></td>
+          </tr>
+          <tr>
+            <td><code>liftAndSlide</code></td>
+            <td><code>liftPosition</code> (float64, m), <code>liftSequence</code> (float64), <code>slidePosition</code> (float64, m), <code>slideSequence</code> (float64), <code>plcCase</code> (float64)</td>
+            <td>지원</td>
+            <td>지원</td>
+            <td>지원</td>
+            <td>1. 리프트/슬라이드 미사용 시 값 제거 또는 시퀀스 0 설정<br/>2. <code>liftSequence &lt; slideSequence</code>이면 리프트 완료 후 슬라이드 실행<br/>3. 노드에서 리프트 실행 중 <code>plcCase</code> 지정 시 해당 값으로 전환; 이동 중에는 <code>setEdgeAdditionalAttribute</code>의 <code>plcCase</code> 사용</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong><code>setEdgeAdditionalAttribute</code> 상세 파라미터:</strong></p>
+    <ul>
+      <li><code>endNodeHasContainer</code> (bool, 선택): 목표 지점에 저장 랙/브래킷 존재 여부. <code>true</code>일 때만 <code>modelName</code> 및 <code>modelType</code> 할당.</li>
+      <li><code>modelName</code> (string, 선택): 목표 지점의 저장 랙/브래킷 모델명.</li>
+      <li><code>modelType</code> (string, 선택): <code>"RACK"</code>(저장 랙) 또는 <code>"BRACKET"</code>(지면 고정 브래킷).</li>
+      <li><strong>비맵(Non-map) 버전 추가 파라미터:</strong>
+        <ul>
+          <li><code>startNodeType</code>, <code>endNodeType</code> (string, 선택): <code>enum('QRCODE', 'SLAM')</code>. 비어 있거나 제거 시 SLAM 모드로 간주.</li>
+          <li><code>startNodeHasContainer</code> (bool, 선택), <code>startNodeModelName</code> (string, 선택), <code>startNodeModelType</code> (string, 선택: <code>enum('RACK', 'BRACKET')</code>, <code>startNodeHasContainer=true</code>일 때만 지정).</li>
+          <li>장애물 계획 파라미터: <code>frontSafetyDistance</code>, <code>rearSafetyDistance</code>, <code>leftSafetyDistance</code>, <code>rightSafetyDistance</code>, <code>detectionZMax</code>, <code>detectionZMin</code> (float64, m), <code>safetyPLCCase</code> (uint32).</li>
+          <li><code>edgeAttribute</code> (array[string], 선택): 도로 속성 배열(복수 가능). <code>slopingRoad</code>, <code>bumpyRoad</code>, <code>longCorridor</code>, <code>slipperyRoad</code>, <code>narrowRoad</code>(특수 안전 케이스 전환), <code>highAccuracyTrajectoryGuidance</code>(브래킷 진입용 고정밀 QR 내비게이션).</li>
+        </ul>
+      </li>
+    </ul>
+
+    <p><strong>표 8-4 충전 시작(startCharging) 파라미터</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>파라미터</th>
+            <th>데이터 타입</th>
+            <th>선택 여부</th>
+            <th>설명</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>targetX</code></td>
+            <td>float64</td>
+            <td>선택</td>
+            <td>충전 파일(Charging pile)의 전역 X 좌표</td>
+          </tr>
+          <tr>
+            <td><code>targetY</code></td>
+            <td>float64</td>
+            <td>선택</td>
+            <td>충전 파일(Charging pile)의 전역 Y 좌표</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>표 8-5 픽/드롭(pick/drop) 파라미터</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>파라미터</th>
+            <th>데이터 타입</th>
+            <th>선택 여부</th>
+            <th>설명</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>stationType</code></td>
+            <td>String</td>
+            <td>필수</td>
+            <td>브래킷(브래킷 스테이션) 진입 시 <code>"TRAYHOLDER"</code>, 그 외에는 빈 값</td>
+          </tr>
+          <tr>
+            <td><code>stationName</code></td>
+            <td>String</td>
+            <td>선택</td>
+            <td>브래킷 스테이션 모델명. SLAM 내비게이션에서 모델 파일로 브래킷 인식 후 진입(예: <code>TRAYHOLDER_XYZ</code>). 랙 진입 시 빈 값 가능</td>
+          </tr>
+          <tr>
+            <td><code>loadType</code></td>
+            <td>String</td>
+            <td>필수</td>
+            <td><code>Enum{QRCODE, NOQRCODE}</code>(기본값 <code>NOQRCODE</code>). <code>QRCODE</code>: 비전 모듈로 적재물 코드 인식 및 <code>loadId</code>·<code>loadOrientation</code> 검증. <code>NOQRCODE</code>: 코드/방향 검증 없이 즉시 리프트</td>
+          </tr>
+          <tr>
+            <td><code>loadName</code></td>
+            <td>String</td>
+            <td>선택</td>
+            <td>저장 랙/팔레트 모델명. 정밀 측위(SLAM/QR) 및 안전 윤곽 확장(QR)에 사용</td>
+          </tr>
+          <tr>
+            <td><code>loadId</code></td>
+            <td>String</td>
+            <td>선택</td>
+            <td>저장 랙 코드 ID. 지정 시 비전 시스템으로 현재 랙 코드를 감지하고 검증</td>
+          </tr>
+          <tr>
+            <td><code>loadOrientation</code></td>
+            <td>float</td>
+            <td>선택</td>
+            <td>저장 랙의 전역 방향. 지정 시 랙 코드 인식 후 AGV 전역 각도와 코드 방향을 바탕으로 올바른 방향인지 검증</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4 class="minor-title">pick/drop 구체적 시나리오 예시</h4>
+    <ol>
+      <li>랙을 들어 올린 뒤 브래킷에 진입하여 내리고 <code>drop</code> 명령 사용 → <code>stationType: "TRAYHOLDER"</code>, <code>stationName: 지정 브래킷 모델</code>, <code>loadType: 빈 값</code>, <code>loadName: 빈 값</code></li>
+      <li>빈 차량이 브래킷에 진입하여 팔레트를 들어 올리고 <code>pick</code> 명령 사용 → <code>stationType: "TRAYHOLDER"</code>, <code>stationName: 지정 브래킷 모델</code>, <code>loadType: NOQRCODE</code>(팔레트 하부 코드 없음), <code>loadName: 팔레트 모델명</code></li>
+      <li>랙 내부에 랙이 있는 상태에서 랙 인식을 통해 진입하며 <code>pick</code> 명령 사용 → <code>stationType: "TRAYHOLDER"</code>, <code>stationName: 빈 값/랙 모델</code>, <code>loadType: QRCODE</code>, <code>loadName: 랙 모델명</code></li>
+      <li>빈 차량을 랙 아래로 주행한 뒤 <code>pick</code> 명령으로 랙 리프트 → <code>stationType: 빈 값</code>, <code>stationName: 빈 값</code>, <code>loadType: QRCODE</code>, <code>loadName: 랙 모델명</code></li>
+      <li>랙을 특정 지점으로 운반 후 내려놓으며 <code>drop</code> 명령 사용 → <code>stationType: 빈 값</code>, <code>stationName: 빈 값</code>, <code>loadType: QRCODE</code>, <code>loadName: 랙 모델명</code></li>
+    </ol>
+
+    <div class="callout">
+      <strong>비맵(Non-map) 버전 주요 규칙</strong>
+      1) 브래킷 내부에서 이탈 시 <code>setEdgeAdditionalAttribute</code>에 <code>startNodeHasContainer: true</code>, <code>startNodeModelName: 브래킷 모델명</code>, <code>startNodeModelType: BRACKET</code> 설정.<br/>
+      2) 랙 하부에서 이탈 시 <code>startNodeHasContainer: true</code>, <code>startNodeModelName: 랙 모델명</code>, <code>startNodeModelType: RACK</code> 설정.<br/>
+      3) <code>startNodeType</code> 및 <code>endNodeType</code> 필수 지정(SLAM ↔ QRCODE 전환 명시).<br/>
+      4) 장애물 계획 파라미터(<code>frontSafetyDistance</code>, <code>rearSafetyDistance</code>, <code>leftSafeDistance</code>, <code>rightSafeDistance</code>, <code>detectionZMax</code>, <code>detectionZMin</code>, <code>safetyPLCCase</code>, <code>edgeAttribute</code>)가 비어 있으면 로봇 기본값 사용, 값이 전송되면 군집 시스템 값 사용.<br/>
+      5) 유선 충전은 충전 전 노드의 자세가 충전 노드 자세와 달라야 하며, 유도 충전(무선 충전)은 동일해야 합니다.
+    </div>
+
+    <h4 class="minor-title">8.1.3 경로 세그먼트 정보(Edges)</h4>
+    <p>차동구동(Differential-drive) 차량은 경로 방향을 따라 전진 또는 후진만 가능하므로 <code>orientationType</code>이 <code>GLOBAL</code>일 때 <code>orientation</code>은 경로 세그먼트 각도 또는 <code>각도 + π</code>만 가능합니다. <code>TANGENTIAL</code>일 때 <code>0.0</code>은 전진, <code>π (PI)</code>는 후진을 의미합니다.</p>
+
+    <p><strong>표 8-3 작업 메시지 경로 세그먼트 구조표</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>JSON 구조</th>
+            <th>데이터 타입</th>
+            <th>설명</th>
+            <th>선택</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>edge {</code></td>
+            <td>JSON object</td>
+            <td>두 노드를 연결하는 경로 세그먼트</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td><code>edgeId</code></td>
+            <td>string</td>
+            <td>고유 경로 세그먼트 ID</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>sequenceId</code></td>
+            <td>Integer</td>
+            <td>경로 세그먼트 번호. 시작 노드 번호보다 정확히 1 커야 함. 작업 업데이트(orderId 갱신) 시에만 초기화 허용</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>edgeDescription</code></td>
+            <td>string</td>
+            <td>경로 세그먼트 설명</td>
+            <td>yes</td>
+          </tr>
+          <tr>
+            <td><code>released</code></td>
+            <td>boolean</td>
+            <td><code>true</code>: 릴리스됨(시작·끝 노드 모두 released여야 함) / <code>false</code>: 미릴리스</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>startNodeId</code></td>
+            <td>string</td>
+            <td>시작 노드 ID</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>endNodeId</code></td>
+            <td>string</td>
+            <td>끝 노드 ID</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>maxSpeed</code></td>
+            <td>float64</td>
+            <td>해당 경로 세그먼트 최대 허용 속도 [m/s]. 미전송 시 장비 기본 최대 속도 사용</td>
+            <td>yes</td>
+          </tr>
+          <tr>
+            <td><code>orientation</code></td>
+            <td>float64</td>
+            <td>경로 세그먼트 상의 AGV 방향. <code>0</code>은 기본 주행 방향(전진)</td>
+            <td>yes</td>
+          </tr>
+          <tr>
+            <td><code>orientationType</code></td>
+            <td>string</td>
+            <td><code>{GLOBAL, TANGENTIAL}</code> 열거형. 미전송 시 기본값 <code>"TANGENTIAL"</code></td>
+            <td>yes</td>
+          </tr>
+          <tr>
+            <td><code>rotationAllowed</code></td>
+            <td>boolean</td>
+            <td>회전 허용 여부(미전송 시 허용). <code>false</code>면 이전 노드에서 회전 정렬 완료해야 함. 현재 KUKA AGV는 경로 주행 중 측방향 회전 불가</td>
+            <td>yes</td>
+          </tr>
+          <tr>
+            <td><code>maxRotationSpeed</code></td>
+            <td>float64</td>
+            <td>최대 회전 속도. 미전송 시 장비 기본 회전 속도 사용</td>
+            <td>yes</td>
+          </tr>
+          <tr>
+            <td><code>trajectory }</code></td>
+            <td>JSON object</td>
+            <td>해당 엣지의 궤적 객체</td>
+            <td>yes</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4 class="minor-title">8.1.3.1 곡선 스킴(Curve Scheme)</h4>
+    <p>곡선 주행이 포함된 작업의 경우 <code>trajectory</code> 필드에 곡선 정보를 명시해야 합니다.</p>
+    <p><strong>표 8-4 궤적 정보 구조표</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>JSON 구조</th>
+            <th>데이터 타입</th>
+            <th>설명</th>
+            <th>선택</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>trajectory {</code></td>
+            <td>JSON object</td>
+            <td>곡선 경로 설명</td>
+            <td>yes</td>
+          </tr>
+          <tr>
+            <td><code>degree</code></td>
+            <td>float64</td>
+            <td>범위 <code>[1 - ∞]</code>. 곡선 제어점 수 관련 차수</td>
+            <td>yes</td>
+          </tr>
+          <tr>
+            <td><code>knotVector</code></td>
+            <td>array [float64]</td>
+            <td>범위 <code>[0.0 - 1.0]</code>. 노트 벡터, 개수는 제어점 수 + degree + 1</td>
+            <td>yes</td>
+          </tr>
+          <tr>
+            <td><code>controlPoints {</code></td>
+            <td>Array</td>
+            <td>제어점 배열</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>x</code></td>
+            <td>float64</td>
+            <td>월드 좌표계 기준 X 좌표</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>y</code></td>
+            <td>float64</td>
+            <td>월드 좌표계 기준 Y 좌표</td>
+            <td>필수</td>
+          </tr>
+          <tr>
+            <td><code>weight }</code></td>
+            <td>float64</td>
+            <td>가중치. 미정의 시 기본값 <code>1.0</code></td>
+            <td>yes</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title" id="sec-8-2">8.2 작업 업데이트</h3>
+    <p>하나의 미션으로 발행할 수 없는 경우 실행 중인 작업을 업데이트해야 하며, 기본 경로(base)와 예측 경로(horizon)로 구성됩니다.</p>
+    <ul>
+      <li>업데이트 작업 시 <code>orderId</code>는 이전 작업과 동일하게 유지하고, <code>orderUpdateId</code>는 순차 증가시킵니다.</li>
+      <li>원활한 연결을 위해 업데이트 작업의 <strong>첫 번째 기본 노드(base node)</strong>는 이전 작업 기본 경로의 <strong>마지막 기본 노드</strong>와 동일해야 합니다.</li>
+      <li>기존 예측 경로를 삭제하거나 수정하여 업데이트하며, <strong>접합되는 노드(spliced nodes)의 동작, 허용 오차 등의 내용은 변경하지 않아야</strong> 합니다(첫 작업의 정보 사용).</li>
+      <li>정차 없이 부드럽게 주행하려면 AGV가 마지막 릴리스 노드(예: 노드 7)에 도달하기 전에 RCS가 업데이트 작업을 발행해야 합니다.</li>
+    </ul>
+
+    <h3 class="sub-title" id="sec-8-3">8.3 작업 유효성</h3>
+    <div class="flow-box">
+      <strong>작업 유효성 검증 규칙</strong>
+      <div class="flow-steps">
+        <div class="flow-step">신규 작업: 다른 orderId + orderUpdateId=0 + (action/node/edge 상태 모두 비어 있음 = 유휴)</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">업데이트 작업: 동일 orderId + 증가된 orderUpdateId + 첫 기본 노드 == 이전 마지막 기본 노드</div>
+      </div>
+    </div>
+
+    <h3 class="sub-title" id="sec-8-4">8.4 작업 취소</h3>
+    <p>기본 노드에서 계획 편차 발생 시 작업 오더로 기본 경로를 수정하지 말고 즉시 동작 <code>cancelOrder</code>를 사용하여 취소해야 합니다.</p>
+    <ul>
+      <li><code>cancelOrder</code> 수신 시 AGV는 제동 성능에 따라 가장 가까운 노드에서 정차합니다.</li>
+      <li>아직 시작되지 않은 동작은 취소되고 <code>actionState</code>에 <code>"failed"</code>로 보고됩니다.</li>
+      <li>진행 중인 동작은 취소를 시도하고 <code>"failed"</code>로 보고합니다. 중단할 수 없는 동작은 실행 중 <code>"running"</code>을 보고하고 완료 후 성공 시 <code>"finished"</code>, 실패 시 <code>"failed"</code>를 보고합니다.</li>
+      <li>실행 중인 동작이 있으면 모든 동작이 취소/완료될 때까지 <code>cancelOrder</code> 상태가 <code>"running"</code>이어야 하며, 차량 정지 및 모든 동작 중단 후 <code>"finished"</code>를 보고합니다.</li>
+      <li>취소 후 상태 메시지의 <code>orderId</code>와 <code>orderUpdateId</code>는 취소 메시지와 일치하며, <code>nodeState</code>와 <code>edgeState</code>는 초기화되고 <code>orderId</code>, <code>orderUpdateId</code>, <code>lastNodeId</code>, <code>lastNodeSequenceId</code>, <code>actionState</code>는 유지됩니다(미완료 동작은 <code>failed</code> 처리).</li>
+    </ul>
+  </section>
+
+  <!-- 9. 즉시 동작 제어 -->
+  <section class="manual-section" id="sec-9">
+    <h2 class="sec-title">9. 즉시 동작 제어</h2>
+    <p>비상 정지 등 AGV의 운영 상태를 즉시 변경하기 위해 <code>instantActions</code> 토픽으로 메시지를 발행합니다. 즉시 동작은 현재 AGV가 실행 중인 작업과 충돌하지 않아야 합니다(예: 작업이 이동을 제어할 때 instantAction이 리프트를 제어하는 식의 충돌 방지).</p>
+
+    <p><strong>표 9-1 즉시 동작 메시지 구조표</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>JSON 구조</th>
+            <th>데이터 타입</th>
+            <th>설명</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>header</code></td>
+            <td>-</td>
+            <td>7.3 메시지 헤더 참조</td>
+          </tr>
+          <tr>
+            <td><code>actions</code></td>
+            <td><code>[action]</code> array</td>
+            <td>9.1 동작 참조</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title" id="sec-9-1">9.1 동작(Action)</h3>
+    <ul>
+      <li><code>startPause</code>: AGV 일시 정지. 즉시 정지 후 작업을 보류하고 일시 정지 상태 보고.</li>
+      <li><code>stopPause</code>: AGV 일시 정지 해제. 보류된 작업을 재개하고 일시 정지 상태 해제.</li>
+      <li><code>cancelOrder</code>: 작업 취소.</li>
+    </ul>
+  </section>
+
+  <!-- 10. 상태 보고 및 시각화 메시지 -->
+  <section class="manual-section" id="sec-10">
+    <h2 class="sec-title">10. 상태 보고 및 시각화 메시지</h2>
+    <p>AGV 상태는 <code>state</code> 토픽으로만 전송되며, 특별한 상태 변화가 없는 한 <strong>30초마다 고정 주기</strong>로 상태를 보고합니다. 특별 상태 변화 조건은 다음과 같습니다.</p>
+    <ol>
+      <li>새 작업 수신</li>
+      <li>작업 업데이트 수신</li>
+      <li>적재 상태(load status) 변경</li>
+      <li>오류 또는 경보 발생</li>
+      <li>작업 실행 중 명시된 노드 통과</li>
+      <li>장비 운영 상태(operatingMode) 변경</li>
+      <li>노드 상태, 엣지 상태, 동작 상태 등의 변경</li>
+    </ol>
+    <p>위 조건이 동시에 여러 개 충족되더라도 네트워크 대역폭 절약을 위해 상태는 <strong>1회만 보고</strong>합니다.</p>
+
+    <h3 class="sub-title" id="sec-10-1">10.1 상태 메시지</h3>
+    <div class="callout info">
+      <strong>AMR 작업 수락 조건</strong>
+      1) <code>operatingMode</code>: <code>AUTOMATIC</code> &nbsp;|&nbsp; 2) <code>errors</code>: 비어 있음 &nbsp;|&nbsp; 3) <code>safetyState</code>: <code>eStop</code>이 <code>NONE</code>
+    </div>
+
+    <p><strong>표 10-1 장비 상태 메시지 구조표</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>메시지 구조</th>
+            <th>데이터 타입</th>
+            <th>설명</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>header</code></td><td>-</td><td>7.3 메시지 헤더 참조</td></tr>
+          <tr><td><code>orderId</code></td><td>string</td><td>현재 실행 중이거나 직전 완료된 작업 ID. 미실행 시 <code>""</code></td></tr>
+          <tr><td><code>orderUpdateId</code></td><td>uint32</td><td>작업 업데이트 수락 여부 표시 식별자. 이전 작업 없으면 <code>0</code></td></tr>
+          <tr><td><code>zoneSetId</code></td><td>string</td><td>AGV가 현재 사용 중인 맵 ID</td></tr>
+          <tr><td><code>lastNodeId</code></td><td>string</td><td>마지막으로 통과한 노드 ID. 없으면 빈 문자열</td></tr>
+          <tr><td><code>lastNodeSequenceId</code></td><td>uint32</td><td>마지막으로 통과한 노드 sequenceId. 없으면 <code>0</code></td></tr>
+          <tr><td><code>nodeStates</code></td><td><code>[nodeState]</code> array</td><td>아직 통과해야 할 노드 배열(표 10-2). 통과한 노드는 제거되며 유휴 시 빈 배열 <code>[]</code></td></tr>
+          <tr><td><code>edgeStates</code></td><td><code>[edgeState]</code> array</td><td>아직 통과해야 할 경로 세그먼트 배열(표 10-3). 통과한 엣지는 제거되며 유휴 시 빈 배열 <code>[]</code></td></tr>
+          <tr><td><code>agvPosition</code></td><td>JSON object</td><td>맵 좌표계 기준 AGV 현재 자세(표 10-4)</td></tr>
+          <tr><td><code>velocity</code></td><td>JSON object</td><td>차체 좌표계 기준 AGV 속도(표 10-5)</td></tr>
+          <tr><td><code>loads</code></td><td><code>[load]</code> array</td><td>현재 적재 상태 배열(표 10-6). 빈 배열이면 리프트 플레이트가 하단 위치이거나 블라인드 리프팅으로 적재 미확인</td></tr>
+          <tr><td><code>driving</code></td><td>boolean</td><td>액추에이터 동작을 제외한 이동 상태. 이동/회전 중 <code>true</code>, 정지 시 <code>false</code></td></tr>
+          <tr><td><code>paused</code></td><td>boolean</td><td>일시 정지 상태. <code>startPause</code> 수신 시 <code>true</code>, <code>stopPause</code> 시 <code>false</code></td></tr>
+          <tr><td><code>newBaseRequest</code></td><td>boolean</td><td>작업 종료 지점 감속/정지 직전 업데이트 요청 여부. 필요 시 <code>true</code>, 불필요 시 <code>false</code></td></tr>
+          <tr><td><code>actionStates</code></td><td><code>[actionState]</code> array</td><td>진행 중·완료·예정 동작 목록(표 10-7). 새 orderId 수신 시 갱신, 업데이트 시 sequenceId 증가분 반영</td></tr>
+          <tr><td><code>batteryState</code></td><td>JSON object</td><td>전원 공급 상태(표 10-8)</td></tr>
+          <tr><td><code>operatingMode</code></td><td>string</td><td><code>{AUTOMATIC, SEMIAUTOMATIC, MANUAL, SERVICE, TEACHING}</code></td></tr>
+          <tr><td><code>errors</code></td><td><code>[error]</code> array</td><td>활성 오류 목록(표 10-9). 오류 없으면 빈 배열 <code>[]</code></td></tr>
+          <tr><td><code>safetyState</code></td><td>JSON object</td><td>안전 관련 상태(표 10-10)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>표 10-2 장비 노드 상태(nodeState) 구조표</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>필드</th><th>데이터 타입</th><th>설명</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>nodeId</code>, <code>sequenceId</code>, <code>nodeDescription</code>, <code>released</code></td><td>string / uint32 / string / boolean</td><td>작업 메시지의 노드 정보와 동일</td></tr>
+          <tr><td><code>nodePosition</code> (<code>x</code>, <code>y</code>, <code>theta</code>, <code>allowedDeviationXY</code>, <code>allowedDeviationTheta</code>, <code>mapId</code>, <code>mapDescription</code>)</td><td>JSON object</td><td>노드 위치 및 허용 오차 정보(단위: m, rad)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>표 10-3 장비 경로 세그먼트 상태(edgeState) 구조표</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>필드</th><th>데이터 타입</th><th>설명</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>edgeId</code>, <code>sequenceId</code>, <code>edgeDescription</code>, <code>released</code>, <code>trajectory</code></td><td>string / uint32 / string / boolean / object</td><td>작업 메시지의 경로 세그먼트 정보와 동일</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>표 10-4 장비 자세 상태(agvPosition) 구조표</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>필드</th><th>데이터 타입</th><th>설명</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>positionInitialized</code></td><td>boolean</td><td>위치 초기화 여부. QR 기반은 최초 QR 스캔 시 자동 초기화, SLAM 기반은 재측위(re-localization) 필요</td></tr>
+          <tr><td><code>localizationScore</code></td><td>float64</td><td>위치 신뢰도 <code>[0, 1]</code>(0: 신뢰 불가, 1: 완전 신뢰). 기록 및 표시 용도</td></tr>
+          <tr><td><code>x</code>, <code>y</code>, <code>theta</code></td><td>float64</td><td>맵 좌표계 위치(m) 및 각도(<code>[-Pi ... Pi]</code> rad)</td></tr>
+          <tr><td><code>mapId</code>, <code>mapDescription</code></td><td>string</td><td>맵 코드 및 설명. 미초기화 시 mapId는 빈 값</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>표 10-5 장비 속도 상태(velocity) 구조표</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>필드</th><th>데이터 타입</th><th>설명</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>vx</code></td><td>float64</td><td>AGV 좌표계 X 방향 속도 [m/s]</td></tr>
+          <tr><td><code>vy</code></td><td>float64</td><td>AGV 좌표계 Y 방향 속도 [m/s]. 차동구동 차량은 항상 0</td></tr>
+          <tr><td><code>omega</code></td><td>float64</td><td>AGV 좌표계 각속도 [Rad/s]</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>표 10-6 장비 적재 상태(load) 구조표</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>필드</th><th>데이터 타입</th><th>설명</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>loadId</code></td><td>string</td><td>리프트/이송 방식에 따른 적재 ID 또는 자재 수(<code>"0"</code>, <code>"1"</code>, <code>"2"</code> 등)</td></tr>
+          <tr><td><code>loadType</code></td><td>string</td><td>적재물 유형</td></tr>
+          <tr><td><code>loadPosition</code></td><td>string</td><td>차체 위 적재 위치(단일 리프트 잠복형 AGV는 생략 가능)</td></tr>
+          <tr><td><code>theta</code></td><td>float64</td><td>기준점 좌표계와 차체 좌표계 간 편향각. 전역 맵 기준 랙 각도 계산식: <code>rackTheta = agvTheta - theta</code> (범위 <code>[-PI, PI]</code> 정규화)</td></tr>
+          <tr><td><code>weight</code></td><td>float64</td><td>적재물 중량(계량 기능이 있는 AGV만 보고)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>표 10-7 장비 동작 상태(actionState) 구조표</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>필드</th><th>데이터 타입</th><th>설명</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>actionId</code></td><td>string</td><td>작업 내 노드/엣지 액션의 <code>actionId</code>와 일치</td></tr>
+          <tr><td><code>actionType</code></td><td>string</td><td>작업 내 액션의 <code>actionType</code>과 일치</td></tr>
+          <tr><td><code>actionStatus</code></td><td>string</td><td><code>{WAITING; INITIALIZING; RUNNING; PAUSED; FINISHED; FAILED}</code></td></tr>
+          <tr><td><code>resultDescription</code></td><td>string</td><td>결과 설명</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>표 10-8 장비 배터리 상태(batteryState) 구조표</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>필드</th><th>데이터 타입</th><th>설명</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>batteryCharge</code></td><td>float64</td><td>배터리 잔량 [%]</td></tr>
+          <tr><td><code>batteryVoltage</code></td><td>float64</td><td>배터리 전압 [V]</td></tr>
+          <tr><td><code>charging</code></td><td>boolean</td><td>충전 중 여부(<code>true</code>: 충전 중, <code>false</code>: 미충전)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>표 10-9 장비 오류 상태(error) 구조표</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>필드</th><th>데이터 타입</th><th>설명</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>errorType</code></td><td>string</td><td>오류 명칭</td></tr>
+          <tr><td><code>errorReferences</code></td><td><code>[errorReference]</code> array</td><td><code>referenceKey</code>(string), <code>referenceValue</code>(string) 객체 배열</td></tr>
+          <tr><td><code>errorDescription</code></td><td>string</td><td>오류 설명(생략 가능)</td></tr>
+          <tr><td><code>errorLevel</code></td><td>string</td><td><code>{WARNING, FATAL}</code> (<code>WARNING</code>: 작업 실행에 영향 없음, <code>FATAL</code>: 미해소 시 작업 수행 불가)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>표 10-10 장비 안전 상태(safetyState) 구조표</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>필드</th><th>데이터 타입</th><th>설명</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>eStop</code></td><td>string</td><td>안전 정지 상태 <code>{AUTOACK, MANUAL, REMOTE, NONE}</code> (<code>AUTOACK</code>: 장애물 등 자동 복구 가능, <code>MANUAL</code>: 충돌 스트립 등 수동 복구 필요, <code>REMOTE</code>: 원격 해제 가능, <code>NONE</code>: 정상)</td></tr>
+          <tr><td><code>fieldViolation</code></td><td>boolean</td><td>안전 영역 침범 여부(장애물 조우 등 시 <code>true</code>, 정상 <code>false</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4 class="minor-title">상태 메시지 JSON 예시</h4>
+    <div class="code-block-wrapper">
+      <button class="copy-btn" onclick="copyCode(this)">복사</button>
+      <pre>{
+  "headerId": 336,
+  "timestamp": "2024-03-09T06:22:10Z",
+  "version": "2.0.0",
+  "manufacturer": "kuka",
+  "serialNumber": "7567",
+  "orderId": "8",
+  "orderUpdateId": 1,
+  "zoneSetId": "",
+  "lastNodeId": "3",
+  "lastNodeSequenceId": 5,
+  "driving": false,
+  "paused": false,
+  "newBaseRequest": true,
+  "operatingMode": "AUTOMATIC",
+  "nodeStates": [],
+  "edgeStates": [],
+  "errors": [],
+  "agvPosition": {
+    "x": 135.362,
+    "y": 100.567,
+    "theta": 1.233,
+    "mapId": "XY",
+    "positionInitialized": true
+  },
+  "velocity": {
+    "vx": 0,
+    "vy": 0,
+    "omega": 0.000355
+  },
+  "loads": [],
+  "batteryState": {
+    "batteryCharge": 80,
+    "charging": false
+  },
+  "safetyState": {
+    "eStop": "NONE",
+    "fieldViolation": false
+  }
+}</pre>
+    </div>
+
+    <h3 class="sub-title" id="sec-10-2">10.2 상태 업데이트</h3>
+    <p>AGV가 RCS에 즉시 상태 업데이트를 보고해야 하는 10가지 시나리오는 다음과 같습니다.</p>
+    <ol>
+      <li>AGV가 유휴 상태에서 새 메시지를 수신하여 <code>nodeState</code>, <code>edgeState</code>, <code>actionState</code>, <code>orderId</code>, <code>orderUpdateId</code>를 갱신할 때</li>
+      <li>작업 실행 중 검증 조건을 충족하는 업데이트 작업을 수신하여 예측 경로 상태 정보를 비우고 새 내용을 추가하며 <code>orderId</code>, <code>orderUpdateId</code>를 할당할 때</li>
+      <li>작업 완료 후 업데이트 작업을 수신하여 <code>nodeState</code>, <code>edgeState</code>, <code>actionState</code>, <code>orderId</code>, <code>orderUpdateId</code>를 갱신할 때</li>
+      <li>작업 수행 중 경로 세그먼트 또는 특정 노드를 통과하여 상태에서 해당 항목을 제거할 때</li>
+      <li>작업 완료 시(성공/실패 무관) 동작 상태를 변경할 때(비신규 작업의 경우 기존 동작 상태 유지)</li>
+      <li>일시 정지/일시 정지 해제 명령을 수신하여 <code>paused</code>를 <code>true</code>/<code>false</code>로 설정할 때</li>
+      <li>작업 실행 중 취소 요청을 수신하여 취소 절차 완료 후 <code>nodeState</code>, <code>edgeState</code>, <code>actionState</code>를 모두 비울 때</li>
+      <li>운행 중 잠재적 안전 위험을 감지하여 <code>safetyState</code>에 값을 할당할 때</li>
+      <li>운행 중 기타 주 제어/알고리즘 오류 발생 시 <code>errors</code>에 보고할 때</li>
+      <li>AGV 충전 상태가 변경되었을 때</li>
+    </ol>
+
+    <h3 class="sub-title" id="sec-10-3">10.3 오류 정의</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>errorType</th>
+            <th>설명</th>
+            <th>errorLevel</th>
+            <th>referenceKey</th>
+            <th>referenceValue</th>
+            <th>비고</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Security-related error</td>
+            <td><code>0x204</code> 비상 정지 신호 트리거됨</td>
+            <td><code>FATAL</code></td>
+            <td>*</td>
+            <td>*</td>
+            <td>*</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4 class="minor-title">비상 정지 오류 상태 JSON 예시</h4>
+    <div class="code-block-wrapper">
+      <button class="copy-btn" onclick="copyCode(this)">복사</button>
+      <pre>{
+  "headerId": 110,
+  "timestamp": "2024-04-15T08:00:02.38Z",
+  "version": "2.0.0",
+  "manufacturer": "kuka",
+  "serialNumber": "7567",
+  "orderId": "a40aedec-ed20-4ca5-9117-c0cfc986625c",
+  "orderUpdateId": 9,
+  "lastNodeId": "19",
+  "lastNodeSequenceId": 20,
+  "nodeStates": [],
+  "edgeStates": [],
+  "agvPosition": {
+    "positionInitialized": true,
+    "x": 32.818,
+    "y": 11.745,
+    "theta": -1.5707963268,
+    "mapId": "xY"
+  },
+  "loads": [],
+  "driving": false,
+  "actionStates": [],
+  "batteryState": {
+    "batteryCharge": 100.0,
+    "batteryVoltage": 0.0,
+    "charging": false,
+    "reach": 0.0
+  },
+  "operatingMode": "AUTOMATIC",
+  "errors": [
+    {
+      "errorType": "Security-related error",
+      "errorReferences": [],
+      "errorDescription": "0x204 Emergency stop signal triggered",
+      "errorLevel": "FATAL"
+    }
+  ],
+  "information": [],
+  "safetyState": {
+    "eStop": "AUTOACK",
+    "fieldViolation": false
+  }
+}</pre>
+    </div>
+  </section>
+
+  <!-- 11. 적용 예제 -->
+  <section class="manual-section" id="sec-11">
+    <h2 class="sec-title">11. 적용 예제</h2>
+
+    <h3 class="sub-title" id="sec-11-1">11.1 충전 시작 및 충전 종료</h3>
+
+    <h4 class="minor-title">11.1.1 충전 시작 절차</h4>
+    <p>AGV는 충전 진입 지점(Node2)에서 레이저를 켜 충전 파일을 인식한 뒤, 조정 지점(Adjust position, 레이저 인식 후 계산된 가상 지점)에서 180도 회전하여 차량 후면이 충전 파일을 향하도록 정렬합니다. 이후 충전 파일/충전 지점으로 후진하여 충전을 시작합니다.</p>
+
+    <div class="code-block-wrapper">
+      <button class="copy-btn" onclick="copyCode(this)">복사</button>
+      <pre>{
+  "headerId": 1,
+  "timestamp": "2024-04-15T08:20:04.04Z",
+  "version": "2.0.0",
+  "manufacturer": "kuka",
+  "serialNumber": "7567",
+  "orderId": "ae5eba7d-d239-4558-95f9-d94200fa990f",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "1",
+      "sequenceId": 0,
+      "released": true,
+      "nodePosition": {
+        "x": 0,
+        "y": 0,
+        "mapId": ""
+      },
+      "actions": []
+    },
+    {
+      "nodeId": "2",
+      "sequenceId": 2,
+      "released": true,
+      "nodePosition": {
+        "x": 1.2,
+        "y": 0,
+        "mapId": ""
+      },
+      "actions": [
+        {
+          "actionType": "startCharging",
+          "actionId": "80aa3b4e-cef1-4760-9488-84a3a2ff2e56",
+          "blockingType": "HARD",
+          "actionParameters": [
+            {
+              "key": "targetX",
+              "value": 2.4
+            },
+            {
+              "key": "targetY",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "1_2",
+      "sequenceId": 1,
+      "released": true,
+      "startNodeId": "1",
+      "endNodeId": "2",
+      "maxSpeed": 1.5,
+      "orientation": 0.0,
+      "orientationType": "TANGENTIAL",
+      "actions": []
+    }
+  ]
+}</pre>
+    </div>
+
+    <h4 class="minor-title">11.1.2 충전 종료 절차</h4>
+    <p>충전 종료 명령을 수신하면 AGV는 충전 스테이션에서 분리된 뒤 충전 진입 지점(Node2)으로 이동합니다. 참고로 충전 중지 명령을 개시하는 노드(예: Node2)의 좌표는 AGV의 실제 현재 충전 위치 좌표와 동일하지 않습니다.</p>
+
+    <div class="code-block-wrapper">
+      <button class="copy-btn" onclick="copyCode(this)">복사</button>
+      <pre>{
+  "headerId": 2,
+  "timestamp": "2024-04-15T08:20:04.04Z",
+  "version": "2.0.0",
+  "manufacturer": "kuka",
+  "serialNumber": "7567",
+  "orderId": "79deba7d-d239-4558-95f9-d94200fa66wf",
+  "orderUpdateId": 0,
+  "nodes": [
+    {
+      "nodeId": "2",
+      "sequenceId": 0,
+      "released": true,
+      "nodePosition": {
+        "x": 1.2,
+        "y": 0,
+        "mapId": ""
+      },
+      "actions": [
+        {
+          "actionType": "stopCharging",
+          "actionId": "ae5eba7d-d239-4558-95f9-d94200fa990f",
+          "blockingType": "HARD",
+          "actionParameters": []
+        }
+      ]
+    }
+  ],
+  "edges": []
+}</pre>
+    </div>
+  </section>
+</main>
+
+<script>
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+
+  function copyCode(btn) {
+    const pre = btn.nextElementSibling;
+    const text = pre.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const original = btn.innerText;
+      btn.innerText = '복사됨!';
+      setTimeout(() => { btn.innerText = original; }, 1500);
+    });
+  }
+
+  function filterContent() {
+    const query = document.getElementById('searchInput').value.trim().toLowerCase();
+    const sections = document.querySelectorAll('section.manual-section');
+    let visibleCount = 0;
+
+    sections.forEach(sec => {
+      if (!query) {
+        sec.style.display = '';
+        visibleCount++;
+        return;
+      }
+      const text = sec.innerText.toLowerCase();
+      if (text.includes(query)) {
+        sec.style.display = '';
+        visibleCount++;
+      } else {
+        sec.style.display = 'none';
+      }
+    });
+
+    document.getElementById('searchCount').innerText =
+      query ? `일치하는 장: ${visibleCount}개` : `전체 ${sections.length}개 장`;
+  }
+
+  // Highlight active sidebar link on scroll
+  const navLinks = document.querySelectorAll('.nav-link');
+  const sectionEls = document.querySelectorAll('section.manual-section');
+
+  window.addEventListener('scroll', () => {
+    let currentId = '';
+    sectionEls.forEach(sec => {
+      const top = sec.getBoundingClientRect().top;
+      if (top <= 140) {
+        currentId = sec.id;
+      }
+    });
+    if (!currentId) return;
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + currentId) {
+        link.classList.add('active');
+      }
+    });
+  });
+</script>
+</body>
+</html>
