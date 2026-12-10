@@ -1,0 +1,85 @@
+/*
+ * 디자인 토큰 — DESIGN-ibm.md (IBM Carbon Design System 기반)를 CSS 변수로 옮긴 것.
+ * 0px 코너 · IBM Plex Sans · 단일 파란 액센트 · 1px 헤어라인 · 그림자 없음.
+ */
+:root {
+  /* ── Brand & Accent ─────────────────────────────────────────── */
+  --color-primary: #0f62fe; /* IBM Blue — 유일한 브랜드 액센트 */
+  --color-primary-hover: #0050e6;
+  --color-primary-pressed: #002d9c;
+  --color-blue-60: #0043ce; /* 링크 hover */
+
+  /* ── Surface ────────────────────────────────────────────────── */
+  --color-canvas: #ffffff;
+  --color-surface-1: #f4f4f4;
+  --color-surface-2: #e0e0e0;
+  --color-hairline: #e0e0e0;
+  --color-hairline-strong: #161616;
+
+  /* ── Text ───────────────────────────────────────────────────── */
+  --color-ink: #161616;
+  --color-ink-muted: #525252;
+  --color-ink-subtle: #8c8c8c;
+  --color-ink-hover: #393939; /* secondary 버튼 hover */
+
+  /* ── Inverse (푸터, 코드 콘솔) ──────────────────────────────── */
+  --color-inverse-canvas: #161616;
+  --color-inverse-surface: #262626;
+  --color-inverse-border: #393939;
+  --color-inverse-ink: #ffffff;
+  --color-inverse-ink-muted: #c6c6c6;
+
+  /* ── Semantic ───────────────────────────────────────────────── */
+  --color-success: #24a148;
+  --color-warning: #f1c21b;
+  --color-error: #da1e28;
+  --color-error-hover: #b81920;
+  --color-info: #0f62fe;
+
+  /* ── Tag (Carbon tag 서포트 컬러) ───────────────────────────── */
+  --tag-blue-bg: #edf5ff;
+  --tag-blue-fg: #0043ce;
+  --tag-green-bg: #defbe6;
+  --tag-green-fg: #0e6027;
+  --tag-red-bg: #fff1f1;
+  --tag-red-fg: #a2191f;
+  --tag-yellow-bg: #fcf4d6;
+  --tag-yellow-fg: #8e6a00;
+  --tag-gray-bg: #e0e0e0;
+  --tag-gray-fg: #525252;
+
+  /* ── Code console (Carbon 다크 코드 스니펫) ─────────────────── */
+  --code-bg: #161616;
+  --code-border: #393939;
+  --code-text: #f4f4f4;
+  --code-muted: #c6c6c6;
+  --code-key: #78a9ff; /* blue-40 */
+  --code-string: #42be65; /* green-40 */
+  --code-number: #ff7eb6; /* magenta-40 */
+  --code-comment: #8d8d8d; /* gray-40 */
+
+  /* ── Typography ─────────────────────────────────────────────── */
+  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans KR', 'Helvetica Neue', Arial, 'Noto Sans KR',
+    'Malgun Gothic', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* ── Radius — Carbon은 원칙적으로 0px ───────────────────────── */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+
+  /* ── Spacing (4px 그리드) ───────────────────────────────────── */
+  --space-xxs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-xxl: 48px;
+  --space-section: 96px;
+
+  /* ── Layout ─────────────────────────────────────────────────── */
+  --layout-utility-h: 32px;
+  --layout-topbar-h: 48px;
+  --layout-sidebar-w: 300px;
+  --layout-content-max: 960px;
+}
